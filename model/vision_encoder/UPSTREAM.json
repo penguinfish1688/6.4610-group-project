@@ -10,5 +10,19 @@
     "Replace the shared pretrained base with a vision-only base and vision rotary initialization.",
     "Remove documentation generation decorators and the unused text-router output recorder.",
     "Vision forward computation and checkpoint parameter names are unchanged."
-  ]
+  ],
+  "official_project": "https://github.com/QwenLM/Qwen3-Omni",
+  "checkpoint": {
+    "repo_id": "Qwen/Qwen3-Omni-30B-A3B-Instruct",
+    "revision": "26291f793822fb6be9555850f06dfe95f2d7e695",
+    "config_url": "https://huggingface.co/Qwen/Qwen3-Omni-30B-A3B-Instruct/resolve/26291f793822fb6be9555850f06dfe95f2d7e695/config.json",
+    "config_sha256": "eab5093d47807aaf894119506b238b2b1cee70d08456e894fee9a012d88f2e0d",
+    "local_config": "config.json",
+    "config_changes": [
+      "Extract thinker_config.vision_config.",
+      "Set architectures to the standalone Qwen3OmniMoeVisionEncoder class.",
+      "Materialize num_position_embeddings=2304 from the pinned Transformers configuration default."
+    ],
+    "weights_included": false
+  }
 }

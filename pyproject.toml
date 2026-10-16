@@ -18,7 +18,7 @@ dependencies = [
 packages = ["model", "model.vision_encoder"]
 
 [tool.setuptools.package-data]
-"model.vision_encoder" = ["README.md", "UPSTREAM.json", "LICENSE"]
+"model.vision_encoder" = ["README.md", "UPSTREAM.json", "config.json", "LICENSE"]
 
 [tool.ruff]
 line-length = 100

@@ -38,6 +38,20 @@ class VisionEncoderTests(unittest.TestCase):
     def setUpClass(cls):
         torch.set_num_threads(1)
 
+    def test_official_checkpoint_architecture(self):
+        # Check the released config, especially the nondefault Thinker width,
+        # without allocating the full model's weights.
+        path = Path(__file__).resolve().parents[1] / "model/vision_encoder"
+        config = Qwen3OmniMoeVisionEncoderConfig.from_pretrained(path)
+        with torch.device("meta"):
+            encoder = Qwen3OmniMoeVisionEncoder(config)
+        self.assertEqual(len(encoder.blocks), 27)
+        self.assertEqual(config.out_hidden_size, 2048)
+        self.assertEqual(list(config.deepstack_visual_indexes), [8, 16, 24])
+        self.assertEqual(encoder.patch_embed.proj.weight.shape, (1152, 3, 2, 16, 16))
+        self.assertEqual(encoder.pos_embed.weight.shape, (2304, 1152))
+        self.assertEqual(sum(p.numel() for p in encoder.parameters()), 538_631_408)
+
     def test_matches_upstream_outputs_and_gradients(self):
         for attention in ("eager", "sdpa"):
             with self.subTest(attention=attention):
