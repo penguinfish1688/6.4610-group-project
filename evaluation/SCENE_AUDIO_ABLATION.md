@@ -80,5 +80,6 @@ measured for this condition. Existing per-user memory limits still apply.
 
 13 focused evaluation/adapter tests passed; Ruff and shell syntax checks passed.
 Tests check preservation of question-region features, video and references,
-input isolation, and rejection of unsupported inputs. The new condition still
-needs its first GPU smoke run on ORCD.
+input isolation, and rejection of unsupported inputs. The full 128-case ORCD
+run has now completed: 106/128 correct. See the
+[paired analysis and limitations](results/probe128-2026-11-07/README.md).

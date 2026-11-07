@@ -1,0 +1,6 @@
+run,model,inputs,n,correct,accuracy_percent,invalid,generation_hours,real_time_factor
+probe128-base-d2-v1,Original D2,Scene audio + spoken question; no video,128,99,77.34375,0,3.734264729184894,2.6494168450370545
+probe128-correct-v1,Fine-tuned D2-Omni,Correct video + scene audio + spoken question,128,100,78.125,0,4.052561960435511,2.8752449818622963
+probe128-padding-v1,Fine-tuned D2-Omni,Scene audio + spoken question; visual padding,128,87,67.96875,0,4.085722431059306,2.8987719452222867
+probe128-mismatched-v1,Fine-tuned D2-Omni,Mismatched video + scene audio + spoken question,128,70,54.6875,0,4.197264415708487,2.977909669644655
+probe128-scene-muted-v1,Fine-tuned D2-Omni,Correct video + spoken question; scene mel muted,128,106,82.8125,0,4.100964251316101,2.9095858371838763
