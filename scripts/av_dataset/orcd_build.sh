@@ -61,6 +61,15 @@ if [ "${1:-}" = "setup" ]; then
     --assistant-voice "$ASSISTANT_VOICE" --user-voices $USER_VOICES --speed "$SPEED" \
     --device cpu --warm-up
   "$PYTHON" -c "from huggingface_hub import snapshot_download; from scripts.prepare_audio_dataset import MIMI_REVISION; snapshot_download('kyutai/mimi', revision=MIMI_REVISION)"
+  # The complete step-9,000 release (about 7 GB): training reuses its InstructS2S conversations.
+  "$PYTHON" -c "
+import json, sys
+from huggingface_hub import snapshot_download
+pin = json.load(open('data/releases/step9000/hub.json'))
+snapshot_download(pin['repo_id'], repo_type='dataset', revision=pin['revision'],
+                  local_dir=sys.argv[1], token=False)
+" "$RELEASE"
+  (cd "$RELEASE" && sha256sum -c --quiet SHA256SUMS)
   echo "Setup is complete. Next: mkdir -p logs && sbatch scripts/av_dataset/orcd_build.sh"
   exit 0
 fi
@@ -79,7 +88,10 @@ if [ ! -f "$BUILT/manifest.json" ]; then
     --bundle "$BUNDLE" --device "$DEVICE" --resume ${BUILD_ARGS:-}
 fi
 if [ ! -f "$MIX" ]; then
+  # The Talker is frozen, and any GPU type is accepted (the trainer still needs four).
   "$PYTHON" -m scripts.av_dataset.merge --datasets "$RELEASE" "$BUILT" --bundle "$BUNDLE" \
-    --pattern instructs2s_dynamic avqa_shuffled avqa_shuffled av_match av_match --output "$MIX"
+    --pattern instructs2s_dynamic avqa_shuffled avqa_shuffled av_match av_match \
+    --gpu-name "" --output "$MIX"
 fi
 echo "Training data is ready: $MIX"
+echo "Next: sbatch scripts/av_dataset/orcd_train.sbatch ${MIX%.json}-train-config.json"

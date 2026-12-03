@@ -60,6 +60,11 @@ def main():
                         help="Training config to copy settings from")
     parser.add_argument("--bundle", type=Path, default=Path("weight/base_1030"))
     parser.add_argument("--max-updates", type=int, default=3000)
+    parser.add_argument("--train-talker", action="store_true",
+                        help="Also train the Talker; by default it is frozen and only the "
+                             "text loss is trained")
+    parser.add_argument("--gpu-name", default="A6000",
+                        help="Text every GPU's name must contain; '' accepts any GPU")
     args = parser.parse_args()
     if args.output.exists():
         raise FileExistsError(f"Refusing to overwrite {args.output}")
@@ -73,6 +78,8 @@ def main():
         source_pattern=list(args.pattern),
         output=str(args.output.resolve().with_suffix("")) + "-run",
         max_updates=args.max_updates,
+        freeze_talker=not args.train_talker,
+        gpu_name=args.gpu_name,
     )
     config_path = args.output.with_name(args.output.stem + "-train-config.json")
     config_path.write_text(json.dumps(config, indent=2) + "\n")

@@ -27,7 +27,7 @@ from scripts.distributed import (
     restore_checkpoint,
 )
 from scripts.xl_data import chunk_tensors, move_state
-from scripts.loss_config import configure_loss, speech_eos_weight
+from scripts.loss_config import configure_loss, loss_numerators, speech_eos_weight
 from scripts.checkpoint_retention import checkpoint_retention_policy
 
 
@@ -69,8 +69,11 @@ def run(cfg):
     dist.init_process_group("nccl", timeout=timedelta(minutes=45), device_id=device)
     topology = [None] * world
     dist.all_gather_object(topology, (os.uname().nodename, local, torch.cuda.get_device_name()))
-    if len({row[0] for row in topology}) != 1 or any("A6000" not in row[2] for row in topology):
-        raise ValueError(f"Expected one A6000 node: {topology}")
+    # The memory layout was sized for four 48-GB GPUs. "gpu_name" is text that every GPU's
+    # name must contain; an empty string accepts any GPU.
+    gpu_name = cfg.get("gpu_name", "A6000")
+    if len({row[0] for row in topology}) != 1 or any(gpu_name not in row[2] for row in topology):
+        raise ValueError(f"Expected one {gpu_name or 'four-GPU'} node: {topology}")
     random.seed(cfg["seed"])
     np.random.seed(cfg["seed"])
     torch.manual_seed(cfg["seed"])
@@ -204,8 +207,8 @@ def run(cfg):
         result, next_state = model(
             **batch, audio_start_frame=start, state=state, memory_frames=cfg["memory_frames"]
         )
-        num = torch.stack(
-            (result["loss_text_local_numerator"], result["loss_codec_local_numerator"])
+        num = loss_numerators(
+            result["loss_text_local_numerator"], result["loss_codec_local_numerator"], cfg
         )
         den = torch.stack(
             (result["loss_text_local_denominator"], result["loss_codec_local_denominator"])

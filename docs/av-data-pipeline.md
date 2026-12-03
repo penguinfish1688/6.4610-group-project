@@ -75,6 +75,23 @@ Notes on the steps:
 - **Step 5** needs the complete step-9,000 release, including its InstructS2S files. The
   pattern is the order in which the trainer visits sources; repeat a name to train on it more.
 
+## Train on the result
+
+The training config that step 5 writes freezes the Talker (`freeze_talker`): only the text
+loss is trained, so the Thinker adapters and the two visual-lane vectors change and the
+Talker's weights do not. The speech-code loss is still logged. `gpu_name` is text every GPU's
+name must contain; the default is `A6000`, and `orcd_build.sh` writes an empty string, which
+accepts any GPU. The trainer still needs one node with four GPUs of at least 48 GB each and
+about 400 GB of host memory.
+
+```bash
+mkdir -p logs
+sbatch scripts/av_dataset/orcd_train.sbatch        # short test: 8 updates on the release data
+sbatch scripts/av_dataset/orcd_train.sbatch data/processed/mix-v2-train-config.json
+```
+
+Neither option nor the ORCD job has run on a GPU yet; the short test is the first check.
+
 ## Size of the default plan
 
 Estimated from the small run and the measured question length, for the default 3,000 + 3,000
