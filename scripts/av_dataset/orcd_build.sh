@@ -38,6 +38,7 @@ USER_VOICES="${USER_VOICES:-af_bella am_adam af_nicole am_michael}"
 SPEED="${SPEED:-1.2}"
 DEVICE="${DEVICE:-cuda}"
 export HF_HOME="${HF_HOME:-$PWD/.cache/huggingface-download}"
+export PIP_CACHE_DIR="${PIP_CACHE_DIR:-$PWD/.cache/pip}"  # Keep downloads out of the home quota.
 export TOKENIZERS_PARALLELISM=false PYTHONUNBUFFERED=1
 
 if [ ! -f "$OUT/speech.jsonl" ]; then
