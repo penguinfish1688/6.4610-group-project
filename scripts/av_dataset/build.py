@@ -140,6 +140,29 @@ def assemble_episode(row, root, tokenizer):
     )
 
 
+def check_episodes(rows, root, tokenizer, load_images):
+    """Measure every episode and set aside those whose media cannot be used.
+
+    Returns the usable episodes without their audio, and the skipped ones with the reason.
+    A few clips in a large download have no sound track or too few frames; they must not stop
+    the build or fail later, after conversations have been planned around them.
+    """
+    import av
+
+    usable, skipped = [], []
+    for row in rows:
+        try:
+            episode = assemble_episode(row, root, tokenizer)
+            if episode["images"]:
+                load_images(root / row["clip"], episode["images"])
+        except (ValueError, av.FFmpegError) as error:
+            skipped.append(dict(id=row["id"], clip=row["clip"], error=str(error)))
+            continue
+        usable.append({key: value for key, value in episode.items()
+                       if key not in {"environment", "assistant"}})
+    return usable, skipped
+
+
 def pack_episodes(episodes, minimum_ticks, probe_conversations=4):
     """Group episodes into conversations of one split and one source.
 
@@ -277,13 +300,10 @@ def main():
     pad_id = ensure_duplex_control_token(
         processor.tokenizer, vocab_size=cfg["thinker_config"]["text_config"]["vocab_size"]
     )
-    # First pass: lengths only, to plan the conversations without holding all audio.
+    # First pass: check media and measure lengths, to plan conversations without holding audio.
     by_id = {row["id"]: row for row in rows}
-    lengths = []
-    for row in rows:
-        episode = assemble_episode(row, root, processor.tokenizer)
-        lengths.append({key: value for key, value in episode.items()
-                        if key not in {"environment", "assistant"}})
+    lengths, skipped = check_episodes(rows, root, processor.tokenizer, sample_images)
+    print(json.dumps(dict(usable_episodes=len(lengths), skipped_episodes=len(skipped))), flush=True)
     groups = pack_episodes(lengths, math.ceil(args.minimum_seconds / 0.08))
     vision = Qwen3OmniMoeVisionEncoder.from_pretrained(args.bundle / "vision_encoder")
     vision.to(device=args.device, dtype=torch.bfloat16).eval()
@@ -331,12 +351,14 @@ def main():
         training_ready=ready,
         conversation_counts=dict(counts),
         episodes=lengths,
+        skipped=skipped,
     )
     (args.output / "provenance.json").write_text(json.dumps(provenance, indent=2) + "\n")
     print(json.dumps(dict(
         output=str(args.output),
         training_ready=ready,
         conversations=dict(counts),
+        skipped_episodes=len(skipped),
         note="The trainer needs four conversations per source in each split.",
     )))
 

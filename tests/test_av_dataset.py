@@ -16,13 +16,16 @@ from transformers import WhisperFeatureExtractor
 from scripts.av_dataset.build import (
     TAIL_TICKS,
     assemble_episode,
+    check_episodes,
     make_payload,
     pack_episodes,
     read_clip_audio,
     read_episodes,
 )
+from scripts.av_dataset.download import fetch
 from scripts.av_dataset.merge import merge
 from scripts.av_dataset.plan import plan, release_sources, source_video, write_plan
+from scripts.av_dataset.synthesize import synthesize
 from scripts.prepare_audio_dataset import BOS, EOS, INTERRUPT, RESPONSE
 from scripts.prepare_avqa import sample_images
 from scripts.prepared_dataset import load_prepared_manifest
@@ -358,3 +361,75 @@ def test_merged_manifest_is_accepted_by_the_trainer_loader(tmp_path):
         merge([old, new], ["instructs2s_dynamic", "missing"], tmp_path / "mix2.json")
     with pytest.raises(ValueError, match="folder that contains"):
         merge([old, new], pattern, tmp_path / "new" / "mix.json")
+
+
+def test_unusable_clips_are_skipped_not_fatal(media):
+    with av.open(str(media / "videos/silent_000000.mp4"), "w") as container:  # No sound track.
+        video = container.add_stream("libx264", rate=5)
+        video.width, video.height, video.pix_fmt = 64, 48, "yuv420p"
+        for index in range(10):
+            image = np.full((48, 64, 3), index, dtype=np.uint8)
+            for packet in video.encode(av.VideoFrame.from_ndarray(image, format="rgb24")):
+                container.mux(packet)
+        for packet in video.encode(None):
+            container.mux(packet)
+    (media / "videos/broken_000000.mp4").write_bytes(b"not a video")
+    rows = [
+        episode_row(),
+        episode_row(id="silent", clip="videos/silent_000000.mp4",
+                    scene_audio="videos/silent_000000.mp4"),
+        episode_row(id="broken-donor", scene_audio="videos/broken_000000.mp4"),
+    ]
+    usable, skipped = check_episodes(rows, media, Tokenizer(), sample_images)
+    assert [row["id"] for row in usable] == ["one"]
+    assert "environment" not in usable[0]  # Audio is not kept while planning conversations.
+    assert [row["id"] for row in skipped] == ["silent", "broken-donor"]
+    assert "no sound track" in skipped[0]["error"]
+
+
+def test_download_checks_size_and_checksum_and_resumes(tmp_path):
+    content = b"clip bytes"
+    listing = dict(repository="owner/name", revision="abc", files=[
+        dict(path="videos/a_000001.mp4", size=len(content),
+             sha256=hashlib.sha256(content).hexdigest()),
+        dict(path="videos/b_000002.mp4", size=len(content), sha256="0" * 64),
+    ])
+    urls = []
+
+    def read(url):
+        urls.append(url)
+        yield content
+
+    result = fetch(listing, ["videos/a_000001.mp4"], tmp_path, read=read)
+    assert result == dict(downloaded=1, reused=0, failed=[])
+    assert urls == ["https://huggingface.co/datasets/owner/name/resolve/abc/videos/a_000001.mp4"]
+    assert (tmp_path / "videos/a_000001.mp4").read_bytes() == content
+    assert fetch(listing, ["videos/a_000001.mp4"], tmp_path, read=read)["reused"] == 1
+    failed = fetch(listing, ["videos/b_000002.mp4"], tmp_path, read=read)["failed"]
+    assert len(failed) == 1 and "checksum" in failed[0]["error"]
+    assert not list((tmp_path / "videos").glob("b_*"))  # No partial or wrong file is left.
+    with pytest.raises(ValueError, match="not in the mirror"):
+        fetch(listing, ["videos/missing.mp4"], tmp_path, read=read)
+
+
+def test_speech_uses_the_planned_voices_and_resumes(tmp_path):
+    rows = [
+        dict(path="speech/user/q.wav", role="user", voice=1, text="Which one? A. cat. B. dog."),
+        dict(path="speech/assistant/a.wav", role="assistant", voice=0, text="B. dog"),
+    ]
+    spoken = []
+
+    def speak(text, voice):
+        spoken.append((text, voice))
+        return np.full(12000, 0.1, dtype=np.float32)
+
+    result = synthesize(rows, tmp_path, speak, "answer-voice", ["first", "second"])
+    assert spoken == [(rows[0]["text"], "second"), (rows[1]["text"], "answer-voice")]
+    assert result["written"] == 2 and result["seconds"] == 1.0
+    samples, rate = sf.read(tmp_path / "speech/user/q.wav")
+    assert rate == 24000 and len(samples) == 12000
+    assert synthesize(rows, tmp_path, speak, "answer-voice", ["first", "second"])["reused"] == 2
+    with pytest.raises(ValueError, match="at least 2"):
+        synthesize(rows, tmp_path / "other", speak, "answer-voice", ["only-one"])
+    with pytest.raises(ValueError, match="Unusable speech"):
+        synthesize(rows[1:], tmp_path / "empty", lambda text, voice: np.zeros(0), "v", [])

@@ -222,6 +222,9 @@ def main():
     parser.add_argument("--annotations", type=Path, required=True,
                         help="Folder with the official train_qa.json and val_qa.json")
     parser.add_argument("--output", type=Path, required=True, help="New folder for the plan")
+    parser.add_argument("--available", type=Path,
+                        help="Mirror listing from 'scripts.av_dataset.download list'; "
+                             "only these clips are planned")
     parser.add_argument("--videos", type=Path,
                         help="Folder of downloaded clips; only these are planned when given")
     parser.add_argument("--earlier-release", type=Path,
@@ -238,8 +241,13 @@ def main():
     files = {name: args.annotations / f"{name}_qa.json" for name in ("train", "val")}
     train_rows = json.loads(files["train"].read_text(encoding="utf-8"))
     test_rows = json.loads(files["val"].read_text(encoding="utf-8"))
+    if args.available and args.videos:
+        raise ValueError("Give --available or --videos, not both")
     available = None
-    if args.videos:
+    if args.available:
+        names = [Path(item["path"]).name for item in json.loads(args.available.read_text())["files"]]
+        available = {clip_key(name): name for name in sorted(names)}
+    elif args.videos:
         available = {clip_key(path.name): path.name for path in sorted(args.videos.glob("*.mp4"))}
     episodes = plan(
         train_rows, test_rows,
