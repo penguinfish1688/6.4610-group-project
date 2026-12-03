@@ -20,6 +20,14 @@ data/processed/
 data/features/
 checkpoints/
 weights/
+# Public release metadata is tracked; model binaries and demo inputs live on HF.
+weight/*
+!weight/base_1030/
+weight/base_1030/*
+!weight/base_1030/README.md
+!weight/base_1030/hub.json
+!weight/base_1030/requirements-inference.txt
+!weight/base_1030/reproduction-check.json
 outputs/
 results/
 runs/
@@ -40,3 +48,13 @@ slurm-*.err
 *.wav
 *.flac
 *.mp3
+
+# Reviewed, small demo exports published with the project.
+!demo/checkpoint-9000/avqa-1.mp4
+!demo/checkpoint-9000/avqa-2.mp4
+!demo/checkpoint-9000/instructs2s-1.mp4
+!demo/architecture/d2-omni-architecture.mp4
+
+# Local SLS mount helper and mountpoint.
+/mount.sh
+/sls_mount/

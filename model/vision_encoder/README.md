@@ -116,6 +116,7 @@ Use the matching processor rather than manually flattening pixels.
 6. Distill a student only after establishing the native encoder/compression baseline.
 
 Tests use tiny random models and do not establish pretrained accuracy or GPU
-latency. Stage I training and integration into D2 are separate follow-up tasks.
+latency. The [architecture notes](../../docs/architecture.md) describe the
+four-stream D2 integration.
 See the [D2-Omni adaptation plan](../../docs/architecture.md#vision-adaptation-plan)
 for the proposed first experiment and training progression.
