@@ -79,7 +79,9 @@ def test_shuffled_options_keep_the_right_answer():
         letter, wording = row["assistant_text"].split(". ", 1)
         assert "ABCD".index(letter) == label["answer"]
         assert wording.startswith("right ") and wording == label["choices"][label["answer"]]
-        assert f"{letter}. {wording}." in row["user_text"]
+        assert f"Choices: A. {label['choices'][0]} B. {label['choices'][1]} C. " in row["user_text"]
+        assert row["user_text"].startswith("Listen to the preceding audio. What is sounding")
+        assert row["user_text"].endswith("Do not say anything else.")
         assert sorted(label["option_order"]) == [0, 1, 2, 3]
         letters[letter] += 1
     assert len(letters) == 4  # The correct option is not tied to one letter.

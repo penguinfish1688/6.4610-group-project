@@ -70,14 +70,17 @@ Notes on the steps:
 
 ## Size of the default plan
 
-Measured on the small run and scaled to the default 3,000 + 3,000 training episodes:
+Estimated from the small run and the measured question length, for the default 3,000 + 3,000
+training episodes:
 
 | Item | Amount |
 | --- | --- |
 | Clips to download | 3,200 clips, about 7 GB |
-| Sentences to synthesize | 4,352, about 5 hours of speech (about 3 times faster than real time on CPU) |
-| Training audio | about 16 hours of `avqa_shuffled` and 13 hours of `av_match` |
-| Prepared tensors | about 4 MB per episode, about 26 GB in total |
+| Sentences to synthesize | 4,352, about 17 hours of speech (about 3 times faster than real time on CPU) |
+| Training audio | about 26 hours of `avqa_shuffled` and 23 hours of `av_match` |
+| Prepared tensors | about 5 MB per episode, about 33 GB in total |
+
+These assume Kokoro at speed 1.0; a faster voice shortens the audio and the tensors.
 
 The mirror has 9,982 clips, of which 6,580 can be used for training.
 
@@ -108,10 +111,11 @@ length of the clip being shown.
 
 ## Known gaps
 
-- **Question wording and length.** The spoken wording of the original AVQA questions is not
-  recorded in this repository. The planner says `question A. option. B. option. C. option.
-  D. option.`, which Kokoro speaks in about 7 seconds. The released questions last about 15
-  seconds, so the original wording or voice was different.
+- **Voice and speed.** The spoken wording now follows the recorded step-9,000 demo inputs
+  ("Listen to the preceding audio. ... Choices: A. ... Say only the correct choice letter ...
+  Do not say anything else."), transcribed from two recordings. The voice and speed are not
+  recorded. Kokoro's `af_heart` at speed 1.0 takes 19.5 seconds for a question the original
+  speaks in about 16, so the original was about a quarter faster.
 - **Interrupt class.** `interrupt_end_weight_class` is set to 1 at every `INTERRUPT`, as in the
   released AVQA tensors. The audio-only builder writes zeros there, which the model's input
   check appears to reject; that should be confirmed before training on its output.

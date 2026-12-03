@@ -21,6 +21,13 @@ from pathlib import Path
 import random
 
 LETTERS = "ABCD"
+# The spoken frame around every question, transcribed from the recorded step-9,000 AVQA demo
+# inputs. The words are as spoken there; the punctuation is reconstructed.
+OPENING = "Listen to the preceding audio."
+INSTRUCTION = (
+    "Say only the correct choice letter, a period, and that choice's complete answer text, "
+    "in the format X. answer text. Do not say anything else."
+)
 MATCH_QUESTIONS = (
     "Does the sound you hear match what you see in the video?",
     "Is the sound coming from the scene shown in the video?",
@@ -95,6 +102,11 @@ def clean(option):
     return " ".join(str(option).split()).rstrip(".")
 
 
+def spoken_question(question, choices):
+    options = " ".join(f"{LETTERS[index]}. {choice}" for index, choice in enumerate(choices))
+    return f"{OPENING} {question.strip()} Choices: {options} {INSTRUCTION}"
+
+
 def episode(identity, source, split, row, *, video, scene_audio, groups, user_text,
             assistant_text, voice, label):
     return dict(
@@ -119,7 +131,6 @@ def avqa_episode(row, split, rng, *, video_dropout, scene_mute, voices):
     rng.shuffle(order)
     choices = [clean(row["multi_choice"][index]) for index in order]
     answer = order.index(row["answer"])
-    spoken = [f"{LETTERS[index]}. {choice}." for index, choice in enumerate(choices)]
     # Inputs are removed only in training; probe episodes always have video and scene sound.
     draw = rng.random() if split == "train" else 1.0
     video = draw >= video_dropout
@@ -129,7 +140,7 @@ def avqa_episode(row, split, rng, *, video_dropout, scene_mute, voices):
         video=video,
         scene_audio=None if muted else row["media"],
         groups=[source_video(row["clip"])],
-        user_text=" ".join([row["question_text"].strip(), *spoken]),
+        user_text=spoken_question(row["question_text"], choices),
         assistant_text=f"{LETTERS[answer]}. {choices[answer]}",
         voice=rng.randrange(voices),
         label=dict(qa_id=row["id"], choices=choices, answer=answer, option_order=order,
@@ -147,7 +158,7 @@ def match_episode(row, donor, matched, split, rng, *, voices):
         video=True,
         scene_audio=row["media"] if matched else donor["media"],
         groups={source_video(row["clip"]), source_video((row if matched else donor)["clip"])},
-        user_text=f"{question} A. {words[0]}. B. {words[1]}.",
+        user_text=spoken_question(question, words),
         assistant_text=f"{LETTERS[answer]}. {words[answer]}",
         voice=rng.randrange(voices),
         label=dict(matched=matched, choices=words, answer=answer,
