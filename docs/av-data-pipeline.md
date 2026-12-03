@@ -23,21 +23,19 @@ system prompt and the evaluation scorer apply unchanged.
 
 ## Steps
 
-Steps 1, 2 and 5 need no GPU. Step 3 runs in its own Python environment.
+Steps 1, 2 and 5 need no GPU and no packages beyond Python itself. Step 3 runs in its own
+Python environment.
 
 ```bash
-# 1. List the mirror's clips, then plan from them. Needs the official train_qa.json and
-#    val_qa.json (github.com/AlyssaYoung/AVQA, data/annotation).
-python -m scripts.av_dataset.download list --output data/raw/avqa/mirror.json
-python -m scripts.av_dataset.plan \
-  --annotations data/raw/avqa/annotations \
-  --available data/raw/avqa/mirror.json \
-  --earlier-release data/processed/step9000-release \
-  --output data/raw/av-v2
+# 1-2. Fetch the official question files, plan the episodes, and download their clips.
+#      One command; rerun it to resume. On ORCD it can also be submitted with sbatch.
+bash scripts/av_dataset/orcd_download.sh
 
-# 2. Download the planned clips into data/raw/av-v2/videos/. Rerun to resume.
-python -m scripts.av_dataset.download fetch --listing data/raw/avqa/mirror.json \
-  --clips data/raw/av-v2/clips.txt --output data/raw/av-v2
+#      The same steps one at a time:
+python -m scripts.av_dataset.download annotations --output data/raw/avqa/annotations
+python -m scripts.av_dataset.download list --output data/raw/avqa/mirror.json
+python -m scripts.av_dataset.plan   --annotations data/raw/avqa/annotations   --available data/raw/avqa/mirror.json   --earlier-release data/processed/step9000-release   --output data/raw/av-v2
+python -m scripts.av_dataset.download fetch --listing data/raw/avqa/mirror.json   --clips data/raw/av-v2/clips.txt --output data/raw/av-v2
 
 # 3. Synthesize the questions and answers into data/raw/av-v2/speech/. Rerun to resume.
 #    Use a separate environment: pip install kokoro soundfile

@@ -22,7 +22,7 @@ from scripts.av_dataset.build import (
     read_clip_audio,
     read_episodes,
 )
-from scripts.av_dataset.download import fetch
+from scripts.av_dataset.download import ANNOTATIONS, fetch, fetch_annotations
 from scripts.av_dataset.merge import merge
 from scripts.av_dataset.plan import plan, release_sources, source_video, write_plan
 from scripts.av_dataset.synthesize import synthesize
@@ -440,3 +440,9 @@ def test_speech_uses_the_planned_voices_and_resumes(tmp_path):
         synthesize(rows, tmp_path / "other", speak, "answer-voice", ["only-one"])
     with pytest.raises(ValueError, match="Unusable speech"):
         synthesize(rows[1:], tmp_path / "empty", lambda text, voice: np.zeros(0), "v", [])
+
+
+def test_annotations_must_match_the_official_files(tmp_path):
+    with pytest.raises(ValueError, match="differs from the official"):
+        fetch_annotations(tmp_path, read=lambda url: iter([b"something else"]))
+    assert not list(tmp_path.iterdir()) and set(ANNOTATIONS) == {"train_qa.json", "val_qa.json"}
