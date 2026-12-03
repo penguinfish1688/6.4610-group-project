@@ -278,6 +278,22 @@ def make_payload(group, processor, codec, encode_frames, pad_id, blank):
     )
 
 
+def read_progress(path, episodes_sha256):
+    """Conversations an interrupted build already finished, by file name.
+
+    The first line of the progress file records the episode list, so a build never continues
+    with a different plan.
+    """
+    if not path.exists():
+        path.write_text(json.dumps(dict(episodes_sha256=episodes_sha256)) + "\n", encoding="utf-8")
+        return {}
+    lines = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()
+             if line.strip()]
+    if not lines or lines[0].get("episodes_sha256") != episodes_sha256:
+        raise ValueError("The episode list changed since this build started; start a new output")
+    return {line["record"]["path"]: line for line in lines[1:]}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--episodes", type=Path, required=True, help="episodes.jsonl from the plan")
@@ -290,9 +306,14 @@ def main():
     parser.add_argument("--device", default="cuda")
     parser.add_argument("--minimum-seconds", type=float, default=720)
     parser.add_argument("--codec-chunk-frames", type=int, default=65)
+    parser.add_argument("--resume", action="store_true",
+                        help="Continue an interrupted build in its existing output folder")
     args = parser.parse_args()
-    if args.output.exists():
-        raise FileExistsError("Use a new output directory; existing datasets are immutable")
+    progress_path = args.output / "progress.jsonl"
+    if (args.output / "manifest.json").exists():
+        raise FileExistsError("This dataset is complete; existing datasets are immutable")
+    if args.output.exists() and not args.resume:
+        raise FileExistsError("The output folder exists; pass --resume to continue that build")
     if not math.isfinite(args.minimum_seconds) or args.minimum_seconds <= 0:
         raise ValueError("minimum-seconds must be positive and finite")
     root = args.media_root or args.episodes.parent
@@ -325,23 +346,37 @@ def main():
 
     blank = encode_images(vision, processor.image_processor, [Image.new("RGB", (128, 96))])
     codec = MimiEncoder(args.mimi, args.mimi_revision, args.device, args.codec_chunk_frames)
-    (args.output / "prepared").mkdir(parents=True)
+    (args.output / "prepared").mkdir(parents=True, exist_ok=True)
+    finished = read_progress(progress_path, sha256(args.episodes))
     records = []
     for index, group in enumerate(groups):
+        name = f"prepared/{group[0]['source']}-{group[0]['split']}-{index:06d}.pt"
+        members = [row["id"] for row in group]
+        if name in finished:
+            if finished[name]["members"] != members:
+                raise ValueError(f"{name} was built from different episodes; start a new output")
+            records.append(finished[name]["record"])
+            continue
         materialized = [assemble_episode(by_id[row["id"]], root, processor.tokenizer)
                         for row in group]
         payload = make_payload(materialized, processor, codec, encode_frames, pad_id, blank)
         del materialized
-        path = args.output / "prepared" / f"{payload['source']}-{payload['split']}-{index:06d}.pt"
-        torch.save(payload, path)
+        path = args.output / name
+        # Write under a temporary name so an interrupted save never looks complete.
+        temporary = path.with_suffix(".partial")
+        torch.save(payload, temporary)
+        temporary.replace(path)
         records.append(dict(
-            path=path.relative_to(args.output).as_posix(),
+            path=name,
             source=payload["source"],
             split=payload["split"],
             ticks=payload["ticks"],
             bytes=path.stat().st_size,
             sha256=sha256(path),
         ))
+        del payload
+        with progress_path.open("a", encoding="utf-8") as stream:
+            stream.write(json.dumps(dict(members=members, record=records[-1])) + "\n")
         print(f"Prepared {index + 1}/{len(groups)}: {path}", flush=True)
     sources = sorted({row["source"] for row in records})
     manifest = dict(

@@ -21,6 +21,7 @@ from scripts.av_dataset.build import (
     pack_episodes,
     read_clip_audio,
     read_episodes,
+    read_progress,
 )
 from scripts.av_dataset.download import ANNOTATIONS, fetch, fetch_annotations
 from scripts.av_dataset.merge import merge
@@ -446,3 +447,15 @@ def test_annotations_must_match_the_official_files(tmp_path):
     with pytest.raises(ValueError, match="differs from the official"):
         fetch_annotations(tmp_path, read=lambda url: iter([b"something else"]))
     assert not list(tmp_path.iterdir()) and set(ANNOTATIONS) == {"train_qa.json", "val_qa.json"}
+
+
+def test_an_interrupted_build_continues_only_with_the_same_plan(tmp_path):
+    path = tmp_path / "progress.jsonl"
+    assert read_progress(path, "plan-a") == {}
+    record = dict(path="prepared/av_match-train-000000.pt", ticks=9000)
+    with path.open("a", encoding="utf-8") as stream:
+        stream.write(json.dumps(dict(members=["match-a", "match-b"], record=record)) + "\n")
+    finished = read_progress(path, "plan-a")
+    assert finished[record["path"]] == dict(members=["match-a", "match-b"], record=record)
+    with pytest.raises(ValueError, match="episode list changed"):
+        read_progress(path, "plan-b")

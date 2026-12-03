@@ -37,12 +37,19 @@ python -m scripts.av_dataset.download list --output data/raw/avqa/mirror.json
 python -m scripts.av_dataset.plan   --annotations data/raw/avqa/annotations   --available data/raw/avqa/mirror.json   --earlier-release data/processed/step9000-release   --output data/raw/av-v2
 python -m scripts.av_dataset.download fetch --listing data/raw/avqa/mirror.json   --clips data/raw/av-v2/clips.txt --output data/raw/av-v2
 
+# 3-5. Synthesize the speech, build the tensors, and combine them with the release.
+#      "setup" runs once on a login node; submit the job again if it stops early.
+bash scripts/av_dataset/orcd_build.sh setup
+mkdir -p logs && sbatch scripts/av_dataset/orcd_build.sh
+
+#      The same steps one at a time:
 # 3. Synthesize the questions and answers into data/raw/av-v2/speech/. Rerun to resume.
 #    Use a separate environment: pip install kokoro soundfile
 python -m scripts.av_dataset.synthesize --speech data/raw/av-v2/speech.jsonl \
-  --assistant-voice af_heart --user-voices af_bella am_adam af_nicole am_michael
+  --assistant-voice af_heart --user-voices af_bella am_adam af_nicole am_michael --speed 1.2
 
 # 4. Build tensors (one GPU; loads the vision encoder and Mimi, not the 30B model).
+#    After an interruption, add --resume to continue in the same output folder.
 python -m scripts.av_dataset.build \
   --episodes data/raw/av-v2/episodes.jsonl \
   --output data/processed/av-v2 --bundle weight/base_1030 --device cuda
@@ -56,7 +63,9 @@ python -m scripts.av_dataset.merge \
 
 Notes on the steps:
 
-- **Voices** in step 3 are examples. The voice of the original answers has not been confirmed.
+- **Voices** in step 3 are a choice, not a match to the original data. The planned training
+  run freezes the Talker, so the answer speech is only heard by the model, never a training
+  target, and its voice does not have to match the original.
 - **Kokoro's environment** must be separate because Kokoro installs a newer PyTorch than the
   version the model is pinned to. The synthesis script imports no model code.
 - **Step 4 only needs part of the bundle:** the small files in `base_model/` (tokenizer and
@@ -79,6 +88,9 @@ training episodes:
 | Prepared tensors | about 5 MB per episode, about 33 GB in total |
 
 These assume Kokoro at speed 1.0; a faster voice shortens the audio and the tensors.
+
+The build took about 19 seconds per episode on a laptop CPU (18 episodes), which would be
+about 33 hours for the default plan, so use a GPU for step 4. GPU build time is not measured.
 
 The mirror has 9,982 clips, of which 6,580 can be used for training.
 
@@ -109,11 +121,12 @@ length of the clip being shown.
 
 ## Known gaps
 
-- **Voice and speed.** The spoken wording now follows the recorded step-9,000 demo inputs
+- **Voice and speed.** The spoken wording follows the recorded step-9,000 demo inputs
   ("Listen to the preceding audio. ... Choices: A. ... Say only the correct choice letter ...
-  Do not say anything else."), transcribed from two recordings. The voice and speed are not
-  recorded. Kokoro's `af_heart` at speed 1.0 takes 19.5 seconds for a question the original
-  speaks in about 16, so the original was about a quarter faster.
+  Do not say anything else."), transcribed from two recordings. The original voice and speed
+  are not recorded. Kokoro's `af_heart` at speed 1.0 takes 19.5 seconds for a question the
+  original speaks in about 16, so `orcd_build.sh` uses speed 1.2. If the Talker is trained
+  rather than frozen, the answer voice must match the original, which is still unknown.
 - **Interrupt class.** `interrupt_end_weight_class` is set to 1 at every `INTERRUPT`, as in the
   released AVQA tensors. The audio-only builder writes zeros there, which the model's input
   check appears to reject; that should be confirmed before training on its output.

@@ -49,6 +49,8 @@ def synthesize(rows, root, speak, assistant_voice, user_voices):
         temporary.replace(path)
         result["written"] += 1
         result["seconds"] += len(samples) / SAMPLE_RATE
+        if result["written"] % 200 == 0:
+            print(f"Synthesized {result['written'] + result['reused']}/{len(rows)}", flush=True)
     return result
 
 
@@ -77,9 +79,16 @@ def main():
     parser.add_argument("--speed", type=float, default=1.0)
     parser.add_argument("--device", default=None, help="cuda or cpu; default: Kokoro chooses")
     parser.add_argument("--limit", type=int, help="Only the first N sentences, for a quick check")
+    parser.add_argument("--warm-up", action="store_true",
+                        help="Only one sentence per voice, to download the model and every voice")
     args = parser.parse_args()
     rows = [json.loads(line) for line in args.speech.read_text(encoding="utf-8").splitlines()
             if line.strip()]
+    if args.warm_up:
+        first = {}
+        for row in rows:
+            first.setdefault((row["role"], row["voice"]), row)
+        rows = list(first.values())
     result = synthesize(
         rows[: args.limit], args.output or args.speech.parent,
         kokoro_speaker(args.device, args.speed), args.assistant_voice, args.user_voices,
