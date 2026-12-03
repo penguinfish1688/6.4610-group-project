@@ -34,7 +34,7 @@ sbatch scripts/evaluation/orcd.sbatch --output runs/avqa-eval-demo-v2
 | --- | --- |
 | Release download/export | `download_release.py`, `export_inference_release.py` |
 | Dataset preparation | `prepare_native_data.py`, `prepare_avqa.py`, `download_avqa_videos.py` |
-| Portable audiovisual data | `av_dataset/plan.py`, `av_dataset/build.py`, `av_dataset/merge.py` ([guide](../docs/av-data-pipeline.md)) |
+| Portable audiovisual data | `av_dataset/`: `plan.py`, `download.py`, `synthesize.py`, `build.py`, `merge.py` ([guide](../docs/av-data-pipeline.md)) |
 | Training | `train_omni.py`, `train_omni.sbatch` |
 | Original inference demos | `infer_omni.py`, `infer_omni.sbatch` |
 | Output review/rendering | `package_inference.py`, `render_inference_demo.py`, `transcribe_inference.py` |

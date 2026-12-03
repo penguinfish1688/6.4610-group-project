@@ -201,8 +201,12 @@ def pack_episodes(episodes, minimum_ticks, probe_conversations=4):
     return groups
 
 
-def make_payload(group, processor, codec, encode_frames, pad_id):
-    """One prepared conversation in the trainer's ``d2_omni.prepared.xl.v1`` format."""
+def make_payload(group, processor, codec, encode_frames, pad_id, blank):
+    """One prepared conversation in the trainer's ``d2_omni.prepared.xl.v1`` format.
+
+    ``blank`` is the encoding of one image, used only for its shape when every episode in the
+    conversation has its video hidden.
+    """
     ticks = sum(row["ticks"] for row in group)
     environment = torch.cat([row["environment"] for row in group])
     clean_self = torch.cat([row["assistant"] for row in group])
@@ -234,7 +238,12 @@ def make_payload(group, processor, codec, encode_frames, pad_id):
                           video=row["video"], scene_audio=row["scene_audio"]))
         offset += row["ticks"]
     if not segments:
-        raise ValueError("A conversation needs at least one episode with video")
+        # The trainer reads feature sizes from the first segment. With no video at all, give
+        # it one zero image that ends at time zero, so every visual position is padding.
+        features, deepstack = blank
+        segments.append(dict(start_tick=0, end_tick=ticks, features=torch.zeros_like(features),
+                             deepstack=[torch.zeros_like(layer) for layer in deepstack],
+                             end_ms=0.0))
     codes[~activity] = torch.tensor(CODEC_SILENCE_FRAME)
     for response, end in boundaries:
         codes[response, 0], codes[end, 0] = BOS, EOS
@@ -312,13 +321,16 @@ def main():
         images, _ = sample_images(root / episode["clip"], episode["images"])
         return encode_images(vision, processor.image_processor, images)
 
+    from PIL import Image
+
+    blank = encode_images(vision, processor.image_processor, [Image.new("RGB", (128, 96))])
     codec = MimiEncoder(args.mimi, args.mimi_revision, args.device, args.codec_chunk_frames)
     (args.output / "prepared").mkdir(parents=True)
     records = []
     for index, group in enumerate(groups):
         materialized = [assemble_episode(by_id[row["id"]], root, processor.tokenizer)
                         for row in group]
-        payload = make_payload(materialized, processor, codec, encode_frames, pad_id)
+        payload = make_payload(materialized, processor, codec, encode_frames, pad_id, blank)
         del materialized
         path = args.output / "prepared" / f"{payload['source']}-{payload['split']}-{index:06d}.pt"
         torch.save(payload, path)

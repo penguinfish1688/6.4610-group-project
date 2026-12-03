@@ -264,7 +264,8 @@ def test_payload_trains_through_the_chunk_loader(media):
         encoded.append(len(images))
         return torch.ones(len(images), 12, 4), [torch.ones(len(images), 12, 4)] * 3
 
-    payload = make_payload(episodes, processor, Codec(), encode_frames, PAD)
+    blank = (torch.ones(1, 12, 4), [torch.ones(1, 12, 4)] * 3)
+    payload = make_payload(episodes, processor, Codec(), encode_frames, PAD, blank)
     assert encoded == [4, 4]  # The episode without video is never encoded.
     batch, ticks = payload["tensors"], episodes[0]["ticks"]
     text, codec0 = batch["text_target"][0], batch["codec_target"][0, :, 0]
@@ -281,8 +282,12 @@ def test_payload_trains_through_the_chunk_loader(media):
     assert visible[:12].all() and not visible[scene_ticks:ticks].any()  # Only during the clip.
     assert not visible[ticks : 2 * ticks].any()  # Hidden video: padding for the whole episode.
     assert visible[2 * ticks : 2 * ticks + 12].all()
-    with pytest.raises(ValueError, match="at least one episode with video"):
-        make_payload(episodes[1:2], processor, Codec(), encode_frames, PAD)
+    # A conversation whose every episode hides its video still loads, with padding only.
+    hidden = make_payload(episodes[1:2], processor, Codec(), encode_frames, PAD, blank)
+    assert encoded == [4, 4]
+    chunk = chunk_tensors(hidden, 0, 1125, PAD)
+    assert not chunk["vision_mask"].any() and not chunk["vision_features"].any()
+    assert int(chunk["frame_mask"].sum()) == ticks
 
 
 def test_episode_list_checks(media):

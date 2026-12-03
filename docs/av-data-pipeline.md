@@ -4,9 +4,11 @@
 the same prepared tensor format as the released step-9,000 data, so `scripts.train_omni` reads
 it through a manifest. It complements the [audio-only builder](data-pipeline.md).
 
-**Status:** the planner has been run on the official AVQA annotations. The builder is tested
-on CPU with small generated clips and stand-ins for the speech codec and vision encoder. It has
-not yet been run with the real models, and no model has been trained on its output.
+**Status:** every step has run end to end on a small set: 12 clips from the public mirror, 38
+sentences synthesized with Kokoro, and 24 episodes built on CPU with the real tokenizer, vision
+encoder and Mimi codec. The output matches the released AVQA tensors in format, system prompt,
+feature shapes and timing. The full-size build has not been run, and no model has been trained
+on this data.
 
 ## What it makes
 
@@ -21,15 +23,26 @@ system prompt and the evaluation scorer apply unchanged.
 
 ## Steps
 
+Steps 1, 2 and 5 need no GPU. Step 3 runs in its own Python environment.
+
 ```bash
-# 1. Plan (no GPU, no media). Needs the official train_qa.json and val_qa.json.
+# 1. List the mirror's clips, then plan from them. Needs the official train_qa.json and
+#    val_qa.json (github.com/AlyssaYoung/AVQA, data/annotation).
+python -m scripts.av_dataset.download list --output data/raw/avqa/mirror.json
 python -m scripts.av_dataset.plan \
   --annotations data/raw/avqa/annotations \
+  --available data/raw/avqa/mirror.json \
   --earlier-release data/processed/step9000-release \
   --output data/raw/av-v2
 
-# 2. Download the clips in data/raw/av-v2/clips.txt into data/raw/av-v2/videos/.
-# 3. Synthesize each line of data/raw/av-v2/speech.jsonl to its `path` under data/raw/av-v2/.
+# 2. Download the planned clips into data/raw/av-v2/videos/. Rerun to resume.
+python -m scripts.av_dataset.download fetch --listing data/raw/avqa/mirror.json \
+  --clips data/raw/av-v2/clips.txt --output data/raw/av-v2
+
+# 3. Synthesize the questions and answers into data/raw/av-v2/speech/. Rerun to resume.
+#    Use a separate environment: pip install kokoro soundfile
+python -m scripts.av_dataset.synthesize --speech data/raw/av-v2/speech.jsonl \
+  --assistant-voice af_heart --user-voices af_bella am_adam af_nicole am_michael
 
 # 4. Build tensors (one GPU; loads the vision encoder and Mimi, not the 30B model).
 python -m scripts.av_dataset.build \
@@ -43,9 +56,30 @@ python -m scripts.av_dataset.merge \
   --output data/processed/mix-v2.json
 ```
 
-Steps 2 and 3 have no script yet. Step 3 needs the voice settings used for the original data.
-Step 5 needs the complete step-9,000 release, including its InstructS2S files. The pattern is
-the order in which the trainer visits sources; repeat a name to train on it more often.
+Notes on the steps:
+
+- **Voices** in step 3 are examples. The voice of the original answers has not been confirmed.
+- **Kokoro's environment** must be separate because Kokoro installs a newer PyTorch than the
+  version the model is pinned to. The synthesis script imports no model code.
+- **Step 4 only needs part of the bundle:** the small files in `base_model/` (tokenizer and
+  processor settings) and `vision_encoder/`, about 1.1 GB, plus Mimi from Hugging Face.
+- **Unusable clips** (no sound track, too few frames, unreadable file) are skipped and listed
+  in `provenance.json`; they do not stop the build.
+- **Step 5** needs the complete step-9,000 release, including its InstructS2S files. The
+  pattern is the order in which the trainer visits sources; repeat a name to train on it more.
+
+## Size of the default plan
+
+Measured on the small run and scaled to the default 3,000 + 3,000 training episodes:
+
+| Item | Amount |
+| --- | --- |
+| Clips to download | 3,200 clips, about 7 GB |
+| Sentences to synthesize | 4,352, about 5 hours of speech (about 3 times faster than real time on CPU) |
+| Training audio | about 16 hours of `avqa_shuffled` and 13 hours of `av_match` |
+| Prepared tensors | about 4 MB per episode, about 26 GB in total |
+
+The mirror has 9,982 clips, of which 6,580 can be used for training.
 
 ## Rules the planner applies
 
@@ -74,10 +108,17 @@ length of the clip being shown.
 
 ## Known gaps
 
-- The spoken wording of the original AVQA questions is not recorded in this repository. The
-  planner says `question A. option. B. option. C. option. D. option.`
-- `interrupt_end_weight_class` is set to 1 at every `INTERRUPT`, as in the released AVQA
-  tensors. The audio-only builder writes zeros there, which the model's input check appears to
-  reject; that should be confirmed before training on its output.
-- Probe episodes come from the official training file. An official-test evaluation set is a
-  separate step.
+- **Question wording and length.** The spoken wording of the original AVQA questions is not
+  recorded in this repository. The planner says `question A. option. B. option. C. option.
+  D. option.`, which Kokoro speaks in about 7 seconds. The released questions last about 15
+  seconds, so the original wording or voice was different.
+- **Interrupt class.** `interrupt_end_weight_class` is set to 1 at every `INTERRUPT`, as in the
+  released AVQA tensors. The audio-only builder writes zeros there, which the model's input
+  check appears to reject; that should be confirmed before training on its output.
+- **Muted scenes.** A muted scene is exact silence. At the start of a conversation the audio
+  features sit at the absolute floor (-1.5); later in a conversation they sit at the running
+  floor, like any pause. A fresh evaluation session sees the first kind.
+- **Evaluation set.** Probe episodes come from the official training file. The mirror also
+  holds 2,950 official test clips; an official-test evaluation set is a separate step.
+- **Speaker ID.** The released tensors carry `speaker_ids`; this builder omits it, as the
+  audio-only builder does, so the model's default speaker is used.
