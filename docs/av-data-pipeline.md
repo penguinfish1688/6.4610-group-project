@@ -4,11 +4,20 @@
 the same prepared tensor format as the released step-9,000 data, so `scripts.train_omni` reads
 it through a manifest. It complements the [audio-only builder](data-pipeline.md).
 
-**Status:** every step has run end to end on a small set: 12 clips from the public mirror, 38
-sentences synthesized with Kokoro, and 24 episodes built on CPU with the real tokenizer, vision
-encoder and Mimi codec. The output matches the released AVQA tensors in format, system prompt,
-feature shapes and timing. The full-size build has not been run, and no model has been trained
-on this data.
+**Status:** the default plan was built on ORCD CPUs on 2026-12-04 and is published as
+[azduncan/D2-Omni-mix-v2-training-data](https://huggingface.co/datasets/azduncan/D2-Omni-mix-v2-training-data)
+(revision `5ac54dd0eb1f966951e111316343500949d86bad`): 233 conversation files, 6,325 of
+the 6,328 planned episodes, 30.5 GB. The output matches the released AVQA tensors in format,
+system prompt, feature shapes and timing, and the combined manifest passes the trainer's
+data loader. No model has been trained on this data yet, and the build has not been run on
+a GPU.
+
+To train on the published files, download them instead of running steps 1 to 4, then run
+step 5:
+
+```bash
+python -c "from huggingface_hub import snapshot_download; snapshot_download('azduncan/D2-Omni-mix-v2-training-data', repo_type='dataset', revision='5ac54dd0eb1f966951e111316343500949d86bad', local_dir='data/processed/av-v2')"
+```
 
 ## What it makes
 
@@ -121,20 +130,20 @@ first real check.
 
 ## Size of the default plan
 
-Estimated from the small run and the measured question length, for the default 3,000 + 3,000
-training episodes:
+Measured on the ORCD build of the default 3,000 + 3,000 training episodes (speed 1.2):
 
 | Item | Amount |
 | --- | --- |
-| Clips to download | 3,200 clips, about 7 GB |
-| Sentences to synthesize | 4,352, about 17 hours of speech (about 3 times faster than real time on CPU) |
-| Training audio | about 26 hours of `avqa_shuffled` and 23 hours of `av_match` |
-| Prepared tensors | about 5 MB per episode, about 33 GB in total |
+| Clips downloaded | 3,200 clips, 3.1 GB |
+| Sentences synthesized | 4,348 |
+| Training audio | 24.1 hours of `avqa_shuffled` (117 conversations) and 22.0 hours of `av_match` (108) |
+| Development audio | 1.0 hour of `avqa_shuffled` (4 conversations, 128 episodes) and 1.5 hours of `av_match` (4, 200 episodes) |
+| Prepared tensors | 30.5 GB in 233 files |
+| Episodes skipped | 3 of 6,328 (listed in `provenance.json`) |
 
-These assume Kokoro at speed 1.0; a faster voice shortens the audio and the tensors.
-
-The build took about 19 seconds per episode on a laptop CPU (18 episodes), which would be
-about 33 hours for the default plan, so use a GPU for step 4. GPU build time is not measured.
+As 16 parallel CPU jobs (`orcd_build_cpu.sh`), speech synthesis took 13 to 47 minutes per
+job with 4 CPUs, and the tensor build 12 to 74 minutes per job with 8 CPUs, apart from one
+slow node. GPU build time is not measured.
 
 The mirror has 9,982 clips, of which 6,580 can be used for training.
 
