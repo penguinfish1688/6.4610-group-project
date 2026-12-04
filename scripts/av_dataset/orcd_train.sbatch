@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 #SBATCH --job-name=d2-omni-train
-#SBATCH --partition=mit_normal_gpu
+#SBATCH --partition=mit_preemptable
 #SBATCH --gpus=l40s:4
 #SBATCH --nodes=1
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=16
 #SBATCH --mem=400G
-#SBATCH --time=06:00:00
+#SBATCH --time=10:00:00
 #SBATCH --signal=USR1@300
 #SBATCH --output=logs/train-%j.out
 #SBATCH --error=logs/train-%j.err
@@ -15,6 +15,9 @@
 #   sbatch scripts/av_dataset/orcd_train.sbatch                 # short test, 8 updates
 #   sbatch scripts/av_dataset/orcd_train.sbatch data/processed/mix-v2-train-config.json
 # The short test uses only the step-9,000 release and checks that the trainer runs here.
+# The partition is mit_preemptable because mit_normal_gpu allows two GPUs per user and the
+# trainer needs four; mit_preemptable allows four. A preempted or timed-out run continues
+# from its last checkpoint when submitted again.
 # A run saves a checkpoint every 250 updates and five minutes before the time limit;
 # submit the same command again to continue it. For other GPUs, override the request,
 # e.g. sbatch --gpus=h100:4 ...
