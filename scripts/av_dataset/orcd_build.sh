@@ -90,7 +90,8 @@ if [ "$STAGE" = "setup" ]; then
     "$PYTHON" -m venv "$PWD/.venv-speech"
     # The CPU build of PyTorch is a small download and enough for speech synthesis. For
     # synthesis on a GPU, set SPEECH_TORCH_INDEX=https://pypi.org/simple (several GB).
-    "$SPEECH_PYTHON" -m pip install --quiet torch       --index-url "${SPEECH_TORCH_INDEX:-https://download.pytorch.org/whl/cpu}"
+    "$SPEECH_PYTHON" -m pip install --quiet torch \
+      --index-url "${SPEECH_TORCH_INDEX:-https://download.pytorch.org/whl/cpu}"
     "$SPEECH_PYTHON" -m pip install --quiet kokoro soundfile
   fi
   # One sentence per voice downloads the speech model, every voice, and the text front end.
