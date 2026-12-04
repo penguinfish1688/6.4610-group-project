@@ -22,7 +22,8 @@ check=$(submit --job-name=d2-check --dependency="afterok:$speech" --cpus-per-tas
   --time=03:00:00 "$STAGES" check)
 build=$(submit --job-name=d2-build --dependency="afterok:$check" --array="0-$((SHARDS - 1))" \
   --cpus-per-task=8 --mem=24G --time=06:00:00 "$STAGES" build)
-finish=$(submit --job-name=d2-finish --dependency="afterok:$build" --cpus-per-task=8 --mem=24G \
-  --time=02:00:00 "$STAGES" finish)
+# The last stage builds whatever a failed build job left, so it runs after them regardless.
+finish=$(submit --job-name=d2-finish --dependency="afterany:$build" --cpus-per-task=8 --mem=24G \
+  --time=04:00:00 "$STAGES" finish)
 echo "Submitted: speech $speech, check $check, build $build, finish $finish"
 echo "Watch with: squeue -u \$USER -n d2-speech,d2-check,d2-build,d2-finish"
