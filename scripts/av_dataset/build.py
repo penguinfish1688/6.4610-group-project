@@ -140,7 +140,7 @@ def assemble_episode(row, root, tokenizer):
     )
 
 
-def check_episodes(rows, root, tokenizer, load_images):
+def check_episodes(rows, root, tokenizer, load_images, workers=1):
     """Measure every episode and set aside those whose media cannot be used.
 
     Returns the usable episodes without their audio, and the skipped ones with the reason.
@@ -148,18 +148,40 @@ def check_episodes(rows, root, tokenizer, load_images):
     the build or fail later, after conversations have been planned around them.
     """
     import av
+    from concurrent.futures import ThreadPoolExecutor
 
-    usable, skipped = [], []
-    for row in rows:
+    def check(row):
         try:
             episode = assemble_episode(row, root, tokenizer)
             if episode["images"]:
                 load_images(root / row["clip"], episode["images"])
         except (ValueError, av.FFmpegError) as error:
-            skipped.append(dict(id=row["id"], clip=row["clip"], error=str(error)))
-            continue
-        usable.append({key: value for key, value in episode.items()
-                       if key not in {"environment", "assistant"}})
+            return None, dict(id=row["id"], clip=row["clip"], error=str(error))
+        return {key: value for key, value in episode.items()
+                if key not in {"environment", "assistant"}}, None
+
+    usable, skipped = [], []
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        for episode, problem in pool.map(check, rows):  # Results keep the order of the rows.
+            if episode is None:
+                skipped.append(problem)
+            else:
+                usable.append(episode)
+    return usable, skipped
+
+
+def checked_episodes(path, episodes_sha256, check):
+    """The media check's result, saved so that later and parallel runs do not repeat it."""
+    if path.exists():
+        saved = json.loads(path.read_text(encoding="utf-8"))
+        if saved["episodes_sha256"] != episodes_sha256:
+            raise ValueError("The episode list changed since this build started; start a new output")
+        return saved["usable"], saved["skipped"]
+    usable, skipped = check()
+    temporary = path.with_suffix(".partial")
+    temporary.write_text(json.dumps(dict(episodes_sha256=episodes_sha256, usable=usable,
+                                         skipped=skipped)) + "\n", encoding="utf-8")
+    temporary.replace(path)
     return usable, skipped
 
 
@@ -278,20 +300,25 @@ def make_payload(group, processor, codec, encode_frames, pad_id, blank):
     )
 
 
-def read_progress(path, episodes_sha256):
-    """Conversations an interrupted build already finished, by file name.
+def read_progress(folder, episodes_sha256, name="progress.jsonl"):
+    """Conversations already finished in this output folder, by file name.
 
-    The first line of the progress file records the episode list, so a build never continues
-    with a different plan.
+    Each run appends to its own progress file ``name``; parallel shards use different names.
+    The first line of every progress file records the episode list, so a build never
+    continues with a different plan.
     """
-    if not path.exists():
-        path.write_text(json.dumps(dict(episodes_sha256=episodes_sha256)) + "\n", encoding="utf-8")
-        return {}
-    lines = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()
-             if line.strip()]
-    if not lines or lines[0].get("episodes_sha256") != episodes_sha256:
-        raise ValueError("The episode list changed since this build started; start a new output")
-    return {line["record"]["path"]: line for line in lines[1:]}
+    own = Path(folder) / name
+    if not own.exists():
+        own.write_text(json.dumps(dict(episodes_sha256=episodes_sha256)) + "\n", encoding="utf-8")
+    finished = {}
+    for path in sorted(Path(folder).glob("progress*.jsonl")):
+        lines = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()
+                 if line.strip()]
+        if not lines or lines[0].get("episodes_sha256") != episodes_sha256:
+            raise ValueError(
+                "The episode list changed since this build started; start a new output")
+        finished.update({line["record"]["path"]: line for line in lines[1:]})
+    return finished
 
 
 def main():
@@ -308,8 +335,18 @@ def main():
     parser.add_argument("--codec-chunk-frames", type=int, default=65)
     parser.add_argument("--resume", action="store_true",
                         help="Continue an interrupted build in its existing output folder")
+    parser.add_argument("--check-only", action="store_true",
+                        help="Only check the media and save the result for later runs")
+    parser.add_argument("--shard", type=int, nargs=2, metavar=("INDEX", "COUNT"),
+                        help="Build only every COUNT-th conversation, starting at INDEX, so "
+                             "several jobs can share one output folder; finish with a run "
+                             "without --shard")
+    parser.add_argument("--workers", type=int, default=1, help="Threads for the media check")
     args = parser.parse_args()
-    progress_path = args.output / "progress.jsonl"
+    if args.shard and not 0 <= args.shard[0] < args.shard[1]:
+        raise ValueError("--shard INDEX must be at least 0 and below COUNT")
+    progress_name = ("progress-{:03d}-of-{:03d}.jsonl".format(*args.shard) if args.shard
+                     else "progress.jsonl")
     if (args.output / "manifest.json").exists():
         raise FileExistsError("This dataset is complete; existing datasets are immutable")
     if args.output.exists() and not args.resume:
@@ -332,9 +369,17 @@ def main():
     )
     # First pass: check media and measure lengths, to plan conversations without holding audio.
     by_id = {row["id"]: row for row in rows}
-    lengths, skipped = check_episodes(rows, root, processor.tokenizer, sample_images)
+    args.output.mkdir(parents=True, exist_ok=True)
+    plan_sha256 = sha256(args.episodes)
+    lengths, skipped = checked_episodes(
+        args.output / "checked.json", plan_sha256,
+        lambda: check_episodes(rows, root, processor.tokenizer, sample_images, args.workers),
+    )
     print(json.dumps(dict(usable_episodes=len(lengths), skipped_episodes=len(skipped))), flush=True)
     groups = pack_episodes(lengths, math.ceil(args.minimum_seconds / 0.08))
+    if args.check_only:
+        print(json.dumps(dict(conversations=len(groups))))
+        return
     vision = Qwen3OmniMoeVisionEncoder.from_pretrained(args.bundle / "vision_encoder")
     vision.to(device=args.device, dtype=torch.bfloat16).eval()
 
@@ -347,9 +392,11 @@ def main():
     blank = encode_images(vision, processor.image_processor, [Image.new("RGB", (128, 96))])
     codec = MimiEncoder(args.mimi, args.mimi_revision, args.device, args.codec_chunk_frames)
     (args.output / "prepared").mkdir(parents=True, exist_ok=True)
-    finished = read_progress(progress_path, sha256(args.episodes))
+    finished = read_progress(args.output, plan_sha256, progress_name)
     records = []
     for index, group in enumerate(groups):
+        if args.shard and index % args.shard[1] != args.shard[0]:
+            continue
         name = f"prepared/{group[0]['source']}-{group[0]['split']}-{index:06d}.pt"
         members = [row["id"] for row in group]
         if name in finished:
@@ -363,7 +410,7 @@ def main():
         del materialized
         path = args.output / name
         # Write under a temporary name so an interrupted save never looks complete.
-        temporary = path.with_suffix(".partial")
+        temporary = path.with_suffix(f".{progress_name}.partial")
         torch.save(payload, temporary)
         temporary.replace(path)
         records.append(dict(
@@ -375,9 +422,12 @@ def main():
             sha256=sha256(path),
         ))
         del payload
-        with progress_path.open("a", encoding="utf-8") as stream:
+        with (args.output / progress_name).open("a", encoding="utf-8") as stream:
             stream.write(json.dumps(dict(members=members, record=records[-1])) + "\n")
         print(f"Prepared {index + 1}/{len(groups)}: {path}", flush=True)
+    if args.shard:
+        print(json.dumps(dict(shard=args.shard, conversations=len(records))))
+        return
     sources = sorted({row["source"] for row in records})
     manifest = dict(
         format="d2_omni.dataset.v1",
@@ -391,7 +441,7 @@ def main():
                 for source in sources)
     provenance = dict(
         format="d2_omni.av_episodes.v1",
-        episodes_sha256=sha256(args.episodes),
+        episodes_sha256=plan_sha256,
         mimi=args.mimi,
         mimi_revision=args.mimi_revision,
         codec_chunk_frames=args.codec_chunk_frames,

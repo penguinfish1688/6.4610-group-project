@@ -79,11 +79,16 @@ def main():
     parser.add_argument("--speed", type=float, default=1.0)
     parser.add_argument("--device", default=None, help="cuda or cpu; default: Kokoro chooses")
     parser.add_argument("--limit", type=int, help="Only the first N sentences, for a quick check")
+    parser.add_argument("--shard", type=int, nargs=2, metavar=("INDEX", "COUNT"),
+                        help="Only every COUNT-th sentence, starting at INDEX, so several "
+                             "jobs can share the work")
     parser.add_argument("--warm-up", action="store_true",
                         help="Only one sentence per voice, to download the model and every voice")
     args = parser.parse_args()
     rows = [json.loads(line) for line in args.speech.read_text(encoding="utf-8").splitlines()
             if line.strip()]
+    if args.shard:
+        rows = rows[args.shard[0] :: args.shard[1]]
     if args.warm_up:
         first = {}
         for row in rows:

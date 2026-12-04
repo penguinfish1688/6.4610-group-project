@@ -17,6 +17,7 @@ from scripts.av_dataset.build import (
     TAIL_TICKS,
     assemble_episode,
     check_episodes,
+    checked_episodes,
     make_payload,
     pack_episodes,
     read_clip_audio,
@@ -450,12 +451,27 @@ def test_annotations_must_match_the_official_files(tmp_path):
 
 
 def test_an_interrupted_build_continues_only_with_the_same_plan(tmp_path):
-    path = tmp_path / "progress.jsonl"
-    assert read_progress(path, "plan-a") == {}
+    assert read_progress(tmp_path, "plan-a") == {}
     record = dict(path="prepared/av_match-train-000000.pt", ticks=9000)
-    with path.open("a", encoding="utf-8") as stream:
+    with (tmp_path / "progress.jsonl").open("a", encoding="utf-8") as stream:
         stream.write(json.dumps(dict(members=["match-a", "match-b"], record=record)) + "\n")
-    finished = read_progress(path, "plan-a")
+    # A parallel shard writes its own file and sees what the others finished.
+    finished = read_progress(tmp_path, "plan-a", "progress-001-of-004.jsonl")
     assert finished[record["path"]] == dict(members=["match-a", "match-b"], record=record)
+    assert (tmp_path / "progress-001-of-004.jsonl").exists()
     with pytest.raises(ValueError, match="episode list changed"):
-        read_progress(path, "plan-b")
+        read_progress(tmp_path, "plan-b")
+
+
+def test_the_media_check_is_saved_and_reused(tmp_path):
+    calls = []
+
+    def check():
+        calls.append(1)
+        return [dict(id="a", ticks=10)], [dict(id="b", error="no sound")]
+
+    path = tmp_path / "checked.json"
+    first = checked_episodes(path, "plan-a", check)
+    assert checked_episodes(path, "plan-a", check) == first and len(calls) == 1
+    with pytest.raises(ValueError, match="episode list changed"):
+        checked_episodes(path, "plan-b", check)
