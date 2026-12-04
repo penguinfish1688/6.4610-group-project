@@ -15,6 +15,8 @@ import hashlib
 import json
 from pathlib import Path
 import re
+import time
+import urllib.error
 import urllib.request
 
 REPOSITORY = "juyil/AVQA-videos"
@@ -25,9 +27,22 @@ ANNOTATIONS = {
 }
 
 
-def open_url(url):
+def open_url(url, attempts=8, wait=time.sleep):
+    """Open a URL, waiting and retrying when the server limits the request rate or is busy."""
     request = urllib.request.Request(url, headers={"User-Agent": "d2-omni-av-dataset"})
-    return urllib.request.urlopen(request, timeout=120)
+    for attempt in range(attempts):
+        try:
+            return urllib.request.urlopen(request, timeout=120)
+        except urllib.error.HTTPError as error:
+            if error.code not in (429, 500, 502, 503, 504) or attempt + 1 == attempts:
+                raise
+            # Hugging Face allows 3,000 file requests per five minutes and reports the seconds
+            # until the limit resets. Without that information, wait longer each time.
+            asked = error.headers.get("Retry-After", "")
+            reset = re.search(r"\bt=(\d+)", error.headers.get("RateLimit", ""))
+            seconds = (int(asked) if asked.isdigit() else int(reset.group(1)) if reset
+                       else 15 * 2**attempt)
+            wait(min(300, seconds + 1))
 
 
 def list_mirror(repository=REPOSITORY, revision=REVISION):

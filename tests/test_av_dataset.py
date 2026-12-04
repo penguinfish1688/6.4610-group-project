@@ -24,7 +24,7 @@ from scripts.av_dataset.build import (
     read_episodes,
     read_progress,
 )
-from scripts.av_dataset.download import ANNOTATIONS, fetch, fetch_annotations
+from scripts.av_dataset.download import ANNOTATIONS, fetch, fetch_annotations, open_url
 from scripts.av_dataset.merge import merge
 from scripts.av_dataset.plan import plan, release_sources, source_video, write_plan
 from scripts.av_dataset.synthesize import synthesize
@@ -394,6 +394,31 @@ def test_unusable_clips_are_skipped_not_fatal(media):
     assert "environment" not in usable[0]  # Audio is not kept while planning conversations.
     assert [row["id"] for row in skipped] == ["silent", "broken-donor"]
     assert "no sound track" in skipped[0]["error"]
+
+
+def test_download_waits_when_the_server_limits_requests(monkeypatch):
+    import email.message
+    import urllib.error
+
+    headers = email.message.Message()
+    headers["RateLimit"] = '"resolvers";r=0;t=42'
+    replies = [urllib.error.HTTPError("u", 429, "Too Many Requests", headers, None),
+               urllib.error.HTTPError("u", 503, "Busy", email.message.Message(), None),
+               "opened"]
+
+    def urlopen(request, timeout):
+        reply = replies.pop(0)
+        if isinstance(reply, Exception):
+            raise reply
+        return reply
+
+    monkeypatch.setattr("urllib.request.urlopen", urlopen)
+    waits = []
+    assert open_url("https://example.invalid/file", wait=waits.append) == "opened"
+    assert waits == [43, 31]  # The reported reset time, then a growing default.
+    replies[:] = [urllib.error.HTTPError("u", 404, "Not Found", headers, None)]
+    with pytest.raises(urllib.error.HTTPError):
+        open_url("https://example.invalid/file", wait=waits.append)
 
 
 def test_download_checks_size_and_checksum_and_resumes(tmp_path):
