@@ -73,6 +73,15 @@ build() {  # Extra options follow, e.g. --check-only or --shard INDEX COUNT.
     --bundle "$BUNDLE" --device "$DEVICE" --workers "$THREADS" --resume ${BUILD_ARGS:-} "$@"
 }
 
+speech_device() {  # The GPU, if the job has one and the speech environment's PyTorch supports it.
+  if [ "$DEVICE" = cuda ] && "$SPEECH_PYTHON" -c \
+    "import sys, torch; sys.exit(not torch.cuda.is_available())" 2>/dev/null; then
+    echo cuda
+  else
+    echo cpu
+  fi
+}
+
 finish() {
   if [ ! -f "$BUILT/manifest.json" ]; then build; fi
   if [ ! -f "$MIX" ]; then
@@ -117,8 +126,8 @@ fi
 export HF_HUB_OFFLINE=1
 # shellcheck disable=SC2086
 case "$STAGE" in
-  all) synthesize --device "$DEVICE"; finish ;;
-  synthesize) synthesize --device "$DEVICE" --shard $SHARD ;;
+  all) synthesize --device "$(speech_device)"; finish ;;
+  synthesize) synthesize --device "$(speech_device)" --shard $SHARD ;;
   check) build --check-only ;;
   build) build --shard $SHARD ;;
   finish) finish ;;

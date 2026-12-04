@@ -38,9 +38,13 @@ python -m scripts.av_dataset.plan   --annotations data/raw/avqa/annotations   --
 python -m scripts.av_dataset.download fetch --listing data/raw/avqa/mirror.json   --clips data/raw/av-v2/clips.txt --output data/raw/av-v2
 
 # 3-5. Synthesize the speech, build the tensors, and combine them with the release.
-#      "setup" runs once on a login node; submit the job again if it stops early.
+#      "setup" runs once and needs internet; the other commands do not. Every command
+#      continues where an interrupted run stopped, so run or submit it again.
 bash scripts/av_dataset/orcd_build.sh setup
-mkdir -p logs && sbatch scripts/av_dataset/orcd_build.sh
+#      Then one of:
+bash scripts/av_dataset/orcd_build.sh             # on a machine with a GPU, no Slurm
+mkdir -p logs && sbatch --partition=mit_normal_gpu --gpus=1 scripts/av_dataset/orcd_build.sh
+bash scripts/av_dataset/orcd_build_cpu.sh         # ORCD without a GPU: 16 parallel CPU jobs
 
 #      The same steps one at a time:
 # 3. Synthesize the questions and answers into data/raw/av-v2/speech/. Rerun to resume.
@@ -84,13 +88,36 @@ name must contain; the default is `A6000`, and `orcd_build.sh` writes an empty s
 accepts any GPU. The trainer still needs one node with four GPUs of at least 48 GB each and
 about 400 GB of host memory.
 
+On a machine with four A6000 GPUs, as in the [step-9,000 recipe](../data/releases/step9000/TRAINING.md):
+
+```bash
+export OMP_NUM_THREADS=2 MKL_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2
+export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
+# Optional short test first: 8 updates on the release data with the Talker frozen.
+torchrun --standalone --nnodes=1 --nproc-per-node=4 \
+  --module scripts.train_omni --config configs/train-orcd-test.json
+torchrun --standalone --nnodes=1 --nproc-per-node=4 \
+  --module scripts.train_omni --config data/processed/mix-v2-train-config.json
+```
+
+The config holds absolute paths, so write it on the machine that trains (step 5). The run
+starts from the original D2 weights (`weight/base_1030/base_d2`), not from step 9,000, runs
+3,000 updates, and writes checkpoints to `data/processed/mix-v2-run/`.
+
+On ORCD:
+
 ```bash
 mkdir -p logs
-sbatch scripts/av_dataset/orcd_train.sbatch        # short test: 8 updates on the release data
+sbatch scripts/av_dataset/orcd_train.sbatch        # the short test
 sbatch scripts/av_dataset/orcd_train.sbatch data/processed/mix-v2-train-config.json
 ```
 
-Neither option nor the ORCD job has run on a GPU yet; the short test is the first check.
+ORCD allows four GPUs per user only on `mit_preemptable`, and that partition's per-user
+memory limit (4 TB) counts all of the user's running jobs.
+
+**Not yet run on a GPU:** `freeze_talker`, `gpu_name`, and training on a combined manifest.
+They are covered by unit tests and by loading the manifest on CPU; the short test is the
+first real check.
 
 ## Size of the default plan
 
