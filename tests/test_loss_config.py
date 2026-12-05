@@ -7,7 +7,7 @@ import torch
 
 from d2_qwen.model.base import masked_ce, two_signal_codec_supervision
 from d2_qwen.model.constants import CODEC_SILENCE_FRAME
-from scripts.loss_config import configure_loss, speech_eos_weight
+from scripts.loss_config import configure_loss, loss_numerators, speech_eos_weight
 
 
 def test_speech_eos_override_keeps_text_control_weights():
@@ -16,9 +16,28 @@ def test_speech_eos_override_keeps_text_control_weights():
     )
     result = configure_loss(model, dict(talker_codec_eos_weight=5.0))
     assert result == dict(
-        talker_codec_eos_weight=5.0, text_response_weight=20.0, text_interrupt_weight=20.0
+        talker_codec_eos_weight=5.0, text_response_weight=20.0, text_interrupt_weight=20.0,
+        freeze_talker=False,
     )
     assert speech_eos_weight({}) == 20.0
+
+
+def test_a_frozen_talker_gets_no_gradient_and_is_left_unchanged():
+    thinker = torch.nn.Parameter(torch.tensor(1.0))
+    talker = torch.nn.Parameter(torch.tensor(1.0))
+    optimizer = torch.optim.AdamW([thinker, talker], lr=0.1, weight_decay=0.0)
+    text, speech = thinker * 2, thinker * talker
+    terms = loss_numerators(text, speech, dict(freeze_talker=True))
+    assert terms.tolist() == [2.0, 1.0]  # The speech loss is still reported.
+    terms.sum().backward()
+    assert talker.grad is None and thinker.grad.item() == 2.0
+    optimizer.step()
+    assert talker.item() == 1.0 and thinker.item() != 1.0
+    thinker.grad = None
+    loss_numerators(thinker * 2, thinker * talker, {}).sum().backward()
+    assert talker.grad is not None and thinker.grad.item() == 3.0
+    with pytest.raises(ValueError, match="true or false"):
+        loss_numerators(text, speech, dict(freeze_talker="yes"))
 
 
 def test_eos_mask_and_actual_gradient_have_five_to_one_weight():

@@ -1,0 +1,239 @@
+{
+  "archive_sha256": "beb40c37d63132d5c759cfc28306abfcd4446689b97f4b8cb696a59f84588a6b",
+  "cases": 128,
+  "rollouts": 640,
+  "checks": "Completion, unique/matching IDs, gold answers, choice scoring, durations, visual masks, plan conditions and shared run metadata verified.",
+  "common_metadata": {
+    "manifest_sha256": "fcb865f33c4e60d98d84a199f64fa8ec796846f229e4126af34f830456162b8a",
+    "seed": 1337,
+    "config_sha256": "9daae509730ef0325ee2fff9823bfdaaac0a891beebaac670b1d6f3a76f329b1",
+    "checkpoint_manifest_sha256": "a0895028ce9be21c821ab57ae11f41a43c81dffc57921185fcaa45a27f34e4f2",
+    "runtime_versions": {
+      "torch": "2.11.0+cu126",
+      "transformers": "5.13.0",
+      "safetensors": "0.8.0"
+    },
+    "split_catalog_sha256": {
+      "train": "8ea77663473d7070c49c66195783112a6248fab92efdc81ed823ed0488026a5a",
+      "probe": "5522e4c9869936bd2ee5b5f5b94ef1a4156a7c6cc6c5a565411a16e5cd29fb56"
+    },
+    "input_mode": "prepared_mel"
+  },
+  "summary": [
+    {
+      "run": "probe128-base-d2-v1",
+      "model": "Original D2",
+      "inputs": "Scene audio + spoken question; no video",
+      "n": 128,
+      "correct": 99,
+      "accuracy_percent": 77.34375,
+      "invalid": 0,
+      "generation_hours": 3.734264729184894,
+      "real_time_factor": 2.6494168450370545
+    },
+    {
+      "run": "probe128-correct-v1",
+      "model": "Fine-tuned D2-Omni",
+      "inputs": "Correct video + scene audio + spoken question",
+      "n": 128,
+      "correct": 100,
+      "accuracy_percent": 78.125,
+      "invalid": 0,
+      "generation_hours": 4.052561960435511,
+      "real_time_factor": 2.8752449818622963
+    },
+    {
+      "run": "probe128-padding-v1",
+      "model": "Fine-tuned D2-Omni",
+      "inputs": "Scene audio + spoken question; visual padding",
+      "n": 128,
+      "correct": 87,
+      "accuracy_percent": 67.96875,
+      "invalid": 0,
+      "generation_hours": 4.085722431059306,
+      "real_time_factor": 2.8987719452222867
+    },
+    {
+      "run": "probe128-mismatched-v1",
+      "model": "Fine-tuned D2-Omni",
+      "inputs": "Mismatched video + scene audio + spoken question",
+      "n": 128,
+      "correct": 70,
+      "accuracy_percent": 54.6875,
+      "invalid": 0,
+      "generation_hours": 4.197264415708487,
+      "real_time_factor": 2.977909669644655
+    },
+    {
+      "run": "probe128-scene-muted-v1",
+      "model": "Fine-tuned D2-Omni",
+      "inputs": "Correct video + spoken question; scene mel muted",
+      "n": 128,
+      "correct": 106,
+      "accuracy_percent": 82.8125,
+      "invalid": 0,
+      "generation_hours": 4.100964251316101,
+      "real_time_factor": 2.9095858371838763
+    }
+  ],
+  "paired": [
+    {
+      "comparison": "probe128-base-d2-v1",
+      "correct_video_only_wins": 13,
+      "other_only_wins": 12,
+      "accuracy_difference_pp": 0.78125,
+      "unadjusted_exact_mcnemar_p": 1.0,
+      "correct_video_win_ids": [
+        "avqa-probe-xl-r0-g0-007",
+        "avqa-probe-xl-r1-g0-003",
+        "avqa-probe-xl-r1-g0-006",
+        "avqa-probe-xl-r1-g0-012",
+        "avqa-probe-xl-r1-g0-013",
+        "avqa-probe-xl-r1-g0-019",
+        "avqa-probe-xl-r2-g0-017",
+        "avqa-probe-xl-r2-g0-019",
+        "avqa-probe-xl-r3-g0-009",
+        "avqa-probe-xl-r3-g0-014",
+        "avqa-probe-xl-r3-g0-016",
+        "avqa-probe-xl-r3-g0-020",
+        "avqa-probe-xl-r3-g0-025"
+      ],
+      "other_win_ids": [
+        "avqa-probe-xl-r0-g0-008",
+        "avqa-probe-xl-r0-g0-009",
+        "avqa-probe-xl-r0-g0-017",
+        "avqa-probe-xl-r0-g0-026",
+        "avqa-probe-xl-r0-g0-030",
+        "avqa-probe-xl-r1-g0-005",
+        "avqa-probe-xl-r1-g0-008",
+        "avqa-probe-xl-r2-g0-004",
+        "avqa-probe-xl-r2-g0-030",
+        "avqa-probe-xl-r3-g0-010",
+        "avqa-probe-xl-r3-g0-011",
+        "avqa-probe-xl-r3-g0-015"
+      ]
+    },
+    {
+      "comparison": "probe128-padding-v1",
+      "correct_video_only_wins": 18,
+      "other_only_wins": 5,
+      "accuracy_difference_pp": 10.15625,
+      "unadjusted_exact_mcnemar_p": 0.010622024536132812,
+      "correct_video_win_ids": [
+        "avqa-probe-xl-r0-g0-007",
+        "avqa-probe-xl-r0-g0-013",
+        "avqa-probe-xl-r0-g0-015",
+        "avqa-probe-xl-r0-g0-021",
+        "avqa-probe-xl-r0-g0-022",
+        "avqa-probe-xl-r0-g0-028",
+        "avqa-probe-xl-r1-g0-006",
+        "avqa-probe-xl-r1-g0-012",
+        "avqa-probe-xl-r1-g0-017",
+        "avqa-probe-xl-r1-g0-018",
+        "avqa-probe-xl-r1-g0-019",
+        "avqa-probe-xl-r2-g0-019",
+        "avqa-probe-xl-r2-g0-020",
+        "avqa-probe-xl-r2-g0-024",
+        "avqa-probe-xl-r3-g0-009",
+        "avqa-probe-xl-r3-g0-014",
+        "avqa-probe-xl-r3-g0-016",
+        "avqa-probe-xl-r3-g0-021"
+      ],
+      "other_win_ids": [
+        "avqa-probe-xl-r0-g0-009",
+        "avqa-probe-xl-r0-g0-026",
+        "avqa-probe-xl-r0-g0-030",
+        "avqa-probe-xl-r2-g0-030",
+        "avqa-probe-xl-r3-g0-010"
+      ]
+    },
+    {
+      "comparison": "probe128-mismatched-v1",
+      "correct_video_only_wins": 36,
+      "other_only_wins": 6,
+      "accuracy_difference_pp": 23.4375,
+      "unadjusted_exact_mcnemar_p": 2.8288777684792876e-06,
+      "correct_video_win_ids": [
+        "avqa-probe-xl-r0-g0-007",
+        "avqa-probe-xl-r0-g0-013",
+        "avqa-probe-xl-r0-g0-015",
+        "avqa-probe-xl-r0-g0-020",
+        "avqa-probe-xl-r0-g0-022",
+        "avqa-probe-xl-r0-g0-028",
+        "avqa-probe-xl-r1-g0-009",
+        "avqa-probe-xl-r1-g0-012",
+        "avqa-probe-xl-r1-g0-017",
+        "avqa-probe-xl-r1-g0-019",
+        "avqa-probe-xl-r1-g0-021",
+        "avqa-probe-xl-r1-g0-025",
+        "avqa-probe-xl-r1-g0-026",
+        "avqa-probe-xl-r1-g0-029",
+        "avqa-probe-xl-r1-g0-030",
+        "avqa-probe-xl-r1-g0-031",
+        "avqa-probe-xl-r2-g0-000",
+        "avqa-probe-xl-r2-g0-006",
+        "avqa-probe-xl-r2-g0-009",
+        "avqa-probe-xl-r2-g0-017",
+        "avqa-probe-xl-r2-g0-018",
+        "avqa-probe-xl-r2-g0-020",
+        "avqa-probe-xl-r2-g0-024",
+        "avqa-probe-xl-r2-g0-027",
+        "avqa-probe-xl-r2-g0-031",
+        "avqa-probe-xl-r3-g0-006",
+        "avqa-probe-xl-r3-g0-014",
+        "avqa-probe-xl-r3-g0-020",
+        "avqa-probe-xl-r3-g0-021",
+        "avqa-probe-xl-r3-g0-023",
+        "avqa-probe-xl-r3-g0-024",
+        "avqa-probe-xl-r3-g0-025",
+        "avqa-probe-xl-r3-g0-026",
+        "avqa-probe-xl-r3-g0-029",
+        "avqa-probe-xl-r3-g0-030",
+        "avqa-probe-xl-r3-g0-031"
+      ],
+      "other_win_ids": [
+        "avqa-probe-xl-r0-g0-001",
+        "avqa-probe-xl-r0-g0-003",
+        "avqa-probe-xl-r0-g0-009",
+        "avqa-probe-xl-r0-g0-030",
+        "avqa-probe-xl-r1-g0-000",
+        "avqa-probe-xl-r2-g0-030"
+      ]
+    },
+    {
+      "comparison": "probe128-scene-muted-v1",
+      "correct_video_only_wins": 3,
+      "other_only_wins": 9,
+      "accuracy_difference_pp": -4.6875,
+      "unadjusted_exact_mcnemar_p": 0.14599609375,
+      "correct_video_win_ids": [
+        "avqa-probe-xl-r0-g0-022",
+        "avqa-probe-xl-r2-g0-016",
+        "avqa-probe-xl-r3-g0-016"
+      ],
+      "other_win_ids": [
+        "avqa-probe-xl-r0-g0-008",
+        "avqa-probe-xl-r0-g0-019",
+        "avqa-probe-xl-r1-g0-008",
+        "avqa-probe-xl-r1-g0-014",
+        "avqa-probe-xl-r2-g0-008",
+        "avqa-probe-xl-r2-g0-028",
+        "avqa-probe-xl-r3-g0-010",
+        "avqa-probe-xl-r3-g0-011",
+        "avqa-probe-xl-r3-g0-015"
+      ]
+    }
+  ],
+  "code_differences": {
+    "probe128-base-d2-v1": [],
+    "probe128-correct-v1": [],
+    "probe128-mismatched-v1": [],
+    "probe128-padding-v1": [],
+    "probe128-scene-muted-v1": [
+      "scripts/evaluation/run.py",
+      "scripts/evaluation/report.py",
+      "scripts/evaluation/inputs.py",
+      "scripts/evaluation/prepared.py"
+    ]
+  }
+}
