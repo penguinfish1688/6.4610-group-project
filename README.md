@@ -5,7 +5,9 @@ with streaming vision so an assistant can **see, listen, and speak simultaneousl
 We reuse Qwen3-Omni's pretrained visual understanding and D2's full-duplex speech
 pipeline instead of training an omni model from scratch.
 
-**Current status:** four-position audiovisual training runs on SLS with the
+The mix-v2 run completed 3,000 updates on one H100 with the Talker frozen. Fixed development text loss fell from 1.829 to 0.164, and codec loss stayed near 0.307. The 128-clip AVQA comparison is pending. [Checkpoint, training log and results](docs/releases/mix-v2-step3000/README.md)
+
+**Step-9,000 release.** Four-position audiovisual training ran on SLS with the
 Qwen D2 80-ms checkpoint, real AVQA video, and InstructS2S placeholder images.
 The initial run completed 1,000 updates, with fixed development loss changing
 from 2.104 to 0.734 and a median step time of 8.08 seconds on four A6000 GPUs.
@@ -20,7 +22,7 @@ At update 2,000, the same InstructS2S example speaks all three tips, confirmed
 by ASR, with 6.24 seconds of active speech versus 1.92 seconds previously.
 Both AVQA answers are unchanged. Broader speech completion still needs evaluation.
 
-Training is now stopped after update 9,033, with the complete step-9,000 checkpoint
+The earlier run stopped after update 9,033, with the complete step-9,000 checkpoint
 retained. The [recorded demos](demo/checkpoint-9000/README.md) contain two real-video
 AVQA examples and one InstructS2S example with its actual placeholder image. Each
 MP4 includes synchronized input audio, generated speech, waveforms, and streaming

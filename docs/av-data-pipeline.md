@@ -9,8 +9,8 @@ it through a manifest. It complements the [audio-only builder](data-pipeline.md)
 (revision `5ac54dd0eb1f966951e111316343500949d86bad`): 233 conversation files, 6,325 of
 the 6,328 planned episodes, 30.5 GB. The output matches the released AVQA tensors in format,
 system prompt, feature shapes and timing, and the combined manifest passes the trainer's
-data loader. No model has been trained on this data yet, and the build has not been run on
-a GPU.
+data loader. The mix-v2 run completed 3,000 updates on the published data with one H100
+and a frozen Talker. [Checkpoint and training results](releases/mix-v2-step3000/README.md)
 
 To train on the published files, download them instead of running steps 1 to 4, then run
 step 5:
@@ -94,8 +94,8 @@ The training config that step 5 writes freezes the Talker (`freeze_talker`): onl
 loss is trained, so the Thinker adapters and the two visual-lane vectors change and the
 Talker's weights do not. The speech-code loss is still logged. `gpu_name` is text every GPU's
 name must contain; the default is `A6000`, and `orcd_build.sh` writes an empty string, which
-accepts any GPU. The trainer still needs one node with four GPUs of at least 48 GB each and
-about 400 GB of host memory.
+accepts any GPU. The four-rank commands below use one node with four GPUs of at least 48 GB each
+and about 400 GB of host memory.
 
 On a machine with four A6000 GPUs, as in the [step-9,000 recipe](../data/releases/step9000/TRAINING.md):
 
@@ -124,9 +124,7 @@ sbatch scripts/av_dataset/orcd_train.sbatch data/processed/mix-v2-train-config.j
 ORCD allows four GPUs per user only on `mit_preemptable`, and that partition's per-user
 memory limit (4 TB) counts all of the user's running jobs.
 
-**Not yet run on a GPU:** `freeze_talker`, `gpu_name`, and training on a combined manifest.
-They are covered by unit tests and by loading the manifest on CPU; the short test is the
-first real check.
+The completed single-H100 run exercised `freeze_talker`, the H100 device check and the combined manifest. The eight-update smoke test verified checkpoint reload before the 3,000-update run.
 
 ## Size of the default plan
 
