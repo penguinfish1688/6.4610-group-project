@@ -500,3 +500,36 @@ def test_the_media_check_is_saved_and_reused(tmp_path):
     assert checked_episodes(path, "plan-a", check) == first and len(calls) == 1
     with pytest.raises(ValueError, match="episode list changed"):
         checked_episodes(path, "plan-b", check)
+
+
+def test_official_test_plan_keeps_the_official_order_and_leaves_out_trained_videos():
+    from scripts.av_dataset.plan_test import plan_test
+
+    _, test = annotations()
+    available = {row["video_name"]: f"{row['video_name']}.mp4" for row in test}
+    episodes = plan_test(test, available=available, excluded={"video075"}, seed=3)
+    questions = [row for row in episodes if row["source"] == "avqa_test"]
+    matches = [row for row in episodes if row["source"] == "match_test"]
+    assert {row["split"] for row in episodes} == {"test"}
+    assert len(questions) == 10 and len(matches) == 10  # 11 test rows, one left out.
+    assert not any("video075" in row["groups"] for row in episodes)
+    for row in questions:
+        assert row["label"]["option_order"] == [0, 1, 2, 3]
+        assert row["assistant_text"].startswith("A. right ")
+        assert row["video"] and row["scene_audio"] == row["clip"]
+    assert sum(row["label"]["matched"] for row in matches) == 5
+    for row in matches:
+        swapped = row["scene_audio"] != row["clip"]
+        assert swapped == (not row["label"]["matched"])
+        assert len(row["groups"]) == (2 if swapped else 1)  # A donor is another source video.
+    assert len({row["id"] for row in episodes}) == len(episodes)
+
+
+def test_each_test_episode_is_packed_alone():
+    episodes = [dict(id=f"t{index}", split="test", source="avqa_test", ticks=400)
+                for index in range(3)]
+    episodes += [dict(id=f"p{index}", split="train", source="av_match", ticks=5000)
+                 for index in range(2)]
+    groups = pack_episodes(episodes, 9000)
+    assert [[row["id"] for row in group] for group in groups] == [
+        ["t0"], ["t1"], ["t2"], ["p0", "p1"]]
