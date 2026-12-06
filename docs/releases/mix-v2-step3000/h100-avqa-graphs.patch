@@ -1,0 +1,938 @@
+diff --git a/model/backbone/qwen3-omni-D2/inference/cuda_graph.py b/model/backbone/qwen3-omni-D2/inference/cuda_graph.py
+index b6077f1029c837357662d9581aa106ca2fce2de2..630a751da0556e18a5b7a5007c2176e69fd74b8d 100644
+--- a/model/backbone/qwen3-omni-D2/inference/cuda_graph.py
++++ b/model/backbone/qwen3-omni-D2/inference/cuda_graph.py
+@@ -50,10 +50,14 @@ class D2GraphCapacity:
+ 
+     frames_per_unit: int
+     native_frames: int
++    streams_per_tick: int = 3
++    prompt_capacity: int = 0
+ 
+     def __post_init__(self) -> None:
+         k = int(self.frames_per_unit)
+         frames = int(self.native_frames)
++        if self.streams_per_tick not in (3, 4) or self.prompt_capacity < 0:
++            raise ValueError("Invalid graph stream count or prompt capacity")
+         if k < 1 or frames < 1:
+             raise ValueError("CUDA graph dimensions must be positive")
+         if frames % k:
+@@ -61,7 +65,7 @@ class D2GraphCapacity:
+ 
+     @property
+     def thinker_tokens(self) -> int:
+-        return 3 * int(self.native_frames)
++        return self.streams_per_tick * int(self.native_frames) + self.prompt_capacity
+ 
+     @property
+     def talker_tokens(self) -> int:
+@@ -735,12 +739,17 @@ class D2CudaGraphBackend:
+         frames_per_unit: int,
+         capacity_frames: int,
+         fuse_audio_text: bool = False,
++        prompt_capacity: int = 0,
+     ) -> None:
+         self.model = model
+         self.capacity = D2GraphCapacity(
+             frames_per_unit=int(frames_per_unit),
+             native_frames=int(capacity_frames),
++            streams_per_tick=getattr(model, "thinker_tokens_per_frame", 3),
++            prompt_capacity=int(prompt_capacity),
+         )
++        if self.capacity.streams_per_tick == 4 and not fuse_audio_text:
++            raise ValueError("The four-stream graph requires fused Thinker decoding")
+         self.dtype = model_compute_dtype(model)
+         device = module_device(model.qwen.thinker.model)
+         if device.type != "cuda" or not torch.cuda.is_available():
+@@ -848,7 +857,7 @@ class D2CudaGraphBackend:
+             "talker_tokens": _uniform_cache_cursor(self.talker.cache),
+         }
+         expected = {
+-            "thinker_tokens": int(thinker_prefix_tokens) + 3 * native_frames,
++            "thinker_tokens": int(thinker_prefix_tokens) + self.capacity.streams_per_tick * native_frames,
+             "talker_tokens": native_frames + 1,
+         }
+         if actual != expected:
+@@ -971,12 +980,14 @@ class D2CudaGraphBackend:
+             "capacity_frames": self.capacity.native_frames,
+             "thinker_capacity_tokens": self.capacity.thinker_tokens,
+             "talker_capacity_tokens": self.capacity.talker_tokens,
+-            "audio_prefill_query_tokens": 2 * self.capacity.frames_per_unit,
++            "streams_per_tick": self.capacity.streams_per_tick,
++            "audio_prefill_query_tokens": (self.capacity.streams_per_tick - 1) * self.capacity.frames_per_unit,
+             "text_query_tokens": 1,
+             "talker_query_tokens": 1,
+             "future_kv_slots_masked": True,
+             "static_cache": "hf_split_dtype_static_cache",
+-            "decode_boundary": "fused_env_self_previous_text_then_talker"
++            "decode_boundary": "fused_env_self_vision_previous_text_then_talker"
++            if self.capacity.streams_per_tick == 4 else "fused_env_self_previous_text_then_talker"
+             if self.fuse_audio_text
+             else "separate_thinker_talker_graphs",
+             "fused_thinker_parity": getattr(self.thinker, "parity", None),
+diff --git a/model/backbone/qwen3-omni-D2/inference/live_graph.py b/model/backbone/qwen3-omni-D2/inference/live_graph.py
+index 486e41f031f30110d3e4dd97d84af4bd523b3b72..7bfba4dd12283dc244af03461562f2e413fce51e 100644
+--- a/model/backbone/qwen3-omni-D2/inference/live_graph.py
++++ b/model/backbone/qwen3-omni-D2/inference/live_graph.py
+@@ -7,6 +7,7 @@ Qwen modules and a fixed transformer KV capacity, without an inference engine.
+ 
+ from __future__ import annotations
+ 
++from contextlib import ExitStack
+ from types import SimpleNamespace
+ import torch
+ from torch.nn import functional as F
+@@ -18,19 +19,26 @@ from .cuda_graph import (
+     _last_hidden,
+ )
+ from .waveform_graph import Code2WavDecoderGraph
+-from .streaming import inference_autocast
++from .streaming import inference_autocast, model_compute_dtype
+ 
+ 
+ class CausalEncoderGraph:
+     @torch.no_grad()
+-    def __init__(self, encoder):
++    def __init__(self, encoder, *, compute_dtype=None, capture_startup=False):
+         self.encoder = encoder
+         self.tower = encoder.audio_tower
+         self.k = encoder.frames_per_unit
+         self.past = encoder.max_past_tokens
+         self.device = next(encoder.parameters()).device
+-        self.dtype = encoder.dtype
+-        self.window = torch.zeros((128, 104), device=self.device, dtype=self.dtype)
++        # The fine-tuned convolution master weights are FP32. Match AudioStream
++        # at the input and the enclosing model autocast at every encoder layer.
++        self.input_dtype = encoder.dtype
++        self.dtype = compute_dtype if compute_dtype is not None else self.input_dtype
++        self.window = torch.zeros((128, 104), device=self.device, dtype=self.input_dtype)
++        self.history_mask = None
++        if capture_startup:
++            self.history_mask = torch.zeros(1, 1, 1, self.past + self.k,
++                                            device=self.device, dtype=torch.bool)
+         self.keys, self.values = [], []
+         for layer in self.tower.layers:
+             attn = layer.self_attn
+@@ -71,7 +79,7 @@ class CausalEncoderGraph:
+             key = torch.cat((self.keys[index], key), dim=-2)
+             value = torch.cat((self.values[index], value), dim=-2)
+             attended = F.scaled_dot_product_attention(
+-                query, key, value, attn_mask=None, dropout_p=0, is_causal=False
++                query, key, value, attn_mask=self.history_mask, dropout_p=0, is_causal=False
+             )
+             self.keys[index].copy_(key[..., -self.past :, :])
+             self.values[index].copy_(value[..., -self.past :, :])
+@@ -90,7 +98,10 @@ class CausalEncoderGraph:
+         for value in self.keys + self.values:
+             value.zero_()
+         self.frames = 0
+-        self.startup_state = self.encoder.new_stream_state()
++        self.startup_state = self.encoder.new_stream_state() if self.history_mask is None else None
++        if self.history_mask is not None:
++            self.history_mask.zero_()
++            self.history_mask[..., -self.k:] = True
+ 
+     @torch.no_grad()
+     def push(self, mel):
+@@ -110,6 +121,11 @@ class CausalEncoderGraph:
+                     self.values[index].copy_(state.value)
+                 self.startup_state = None
+             return output
++        if self.history_mask is not None and self.frames < self.past:
++            valid = min(self.frames + self.k, self.past + self.k)
++            self.history_mask[..., -valid:] = True
++        elif self.history_mask is not None and self.frames == self.past:
++            self.history_mask.fill_(True)
+         self.graph.replay()
+         self.frames += self.k
+         return self.output.clone()
+@@ -125,7 +141,7 @@ class CausalEncoderGraph:
+         generator = torch.Generator(device=self.device).manual_seed(567)
+         for index in range(count):
+             mel = torch.randn(
+-                (128, 8 * self.k), device=self.device, dtype=self.dtype, generator=generator
++                (128, 8 * self.k), device=self.device, dtype=self.input_dtype, generator=generator
+             )
+             with inference_autocast(self.device, self.dtype):
+                 expected = self.encoder.stream_uniform_mel(mel, state)
+@@ -134,7 +150,8 @@ class CausalEncoderGraph:
+             maximum = max(maximum, error)
+             torch.testing.assert_close(actual, expected, atol=0.04, rtol=0.02)
+         self.reset()
+-        result = {"frames": count * self.k, "maximum_absolute_error": maximum, "passed": True}
++        result = {"frames": count * self.k, "maximum_absolute_error": maximum,
++                  "captured_startup": self.history_mask is not None, "passed": True}
+         print(f"[live graph] causal encoder eager parity: {result}", flush=True)
+         return result
+ 
+@@ -147,9 +164,10 @@ class GraphAudioStream:
+         graph.reset()
+ 
+     def push_audio(self, pcm):
+-        return self.graph.push(
+-            self.frontend.push(pcm).to(device=self.graph.device, dtype=self.graph.dtype)
+-        )
++        return self.push_mel(self.frontend.push(pcm))
++
++    def push_mel(self, mel):
++        return self.graph.push(mel.to(device=self.graph.device, dtype=self.graph.input_dtype))
+ 
+     def state_summary(self):
+         count = self.graph.frames
+@@ -299,8 +317,21 @@ class WaveformGraphs:
+ 
+ 
+ class LiveAudioGraphs:
+-    def __init__(self, model, capacity):
+-        self.encoders = [CausalEncoderGraph(model.audio_encoder.encoder) for _ in range(2)]
++    def __init__(self, model, capacity, *, capture_startup=False):
++        encoder = model.audio_encoder.encoder
++        dtype = model_compute_dtype(model)
++        if capture_startup:
++            try:
++                first = CausalEncoderGraph(encoder, compute_dtype=dtype, capture_startup=True)
++            except AssertionError as error:
++                # Some checkpoints exhibit measurable BF16 drift with padded SDPA.
++                # Keep the proven eager startup for both streams in that case.
++                print(f"[live graph] masked encoder startup parity failed: {error}", flush=True)
++                capture_startup = False
++        if not capture_startup:
++            first = CausalEncoderGraph(encoder, compute_dtype=dtype)
++        second = CausalEncoderGraph(encoder, compute_dtype=dtype, capture_startup=capture_startup)
++        self.encoders = [first, second]
+         self.waveform = WaveformGraphs(model, capacity)
+ 
+     def reset(self, env_stream, self_stream):
+@@ -312,7 +343,7 @@ class LiveAudioGraphs:
+ 
+ 
+ class FusedNativeThinker(D2ThinkerCudaGraphs):
+-    """Stage audio, then replay [environment, delayed self, previous text].
++    """Stage the audio/visual prefix, then replay it with the known previous text.
+ 
+     The previous text is known before this frame starts. A triangular mask
+     makes this equivalent to the two original calls, with no new dependency.
+@@ -325,18 +356,24 @@ class FusedNativeThinker(D2ThinkerCudaGraphs):
+         self.model, self.capacity, self.dtype = model, capacity, dtype
+         self.device = next(model.parameters()).device
+         self.accepted_hidden_layer = accepted_hidden_layer
++        self.width = capacity.streams_per_tick
++        self.prefix = self.width - 1
++        self.deepstack = (
++            torch.zeros(3, 1, 1, model.config.hidden_size, device=self.device, dtype=dtype)
++            if self.width == 4 else None
++        )
+         self.cache = split_dtype_static_cache(
+             layers=len(model.layers), max_cache_len=capacity.thinker_tokens
+         )
+-        self.inputs = torch.zeros((1, 3, model.config.hidden_size), device=self.device, dtype=dtype)
++        self.inputs = torch.zeros((1, self.width, model.config.hidden_size), device=self.device, dtype=dtype)
+         self.mask = torch.zeros(
+-            (1, 1, 3, capacity.thinker_tokens), device=self.device, dtype=torch.bool
++            (1, 1, self.width, capacity.thinker_tokens), device=self.device, dtype=torch.bool
+         )
+-        self.mask[..., :3] = torch.ones((3, 3), device=self.device, dtype=torch.bool).tril()
++        self.mask[..., :self.width] = torch.ones((self.width, self.width), device=self.device, dtype=torch.bool).tril()
+         self.positions = (
+-            torch.arange(3, device=self.device)[None, None].expand(4, 1, -1).contiguous()
++            torch.arange(self.width, device=self.device)[None, None].expand(4, 1, -1).contiguous()
+         )
+-        self.cache_positions = torch.arange(3, device=self.device)
++        self.cache_positions = torch.arange(self.width, device=self.device)
+         self.graph = torch.cuda.CUDAGraph()
+         self.audio_replays = self.text_replays = 0
+         with inference_autocast(self.device, dtype):
+@@ -361,36 +398,65 @@ class FusedNativeThinker(D2ThinkerCudaGraphs):
+         self.reset()
+         self.parity = self.validate()
+ 
++    def stage_deepstack(self, features, valid):
++        # Exactly one visual position per tick. Mask incoming padding before
++        # projection so stale/NaN features cannot reach a subsequent replay.
++        if self.deepstack is None:
++            raise ValueError("Only the four-stream graph accepts visual features")
++        if features is None:
++            self.deepstack.zero_()
++            return
++        if (tuple(features.shape) != tuple(self.deepstack.shape)
++                or valid is None or valid.shape != (1, 1)):
++            raise ValueError("DeepStack expected [3, 1, 1, H] features and [1, 1] validity")
++        features = features.to(self.deepstack)
++        self.deepstack.copy_(torch.where(valid.to(device=self.device, dtype=torch.bool)[..., None],
++                                         features, 0.0))
++
++    def _injection_hook(self, delta):
++        def add_visual(_layer, _args, output):
++            # Match the native Thinker's post-layer addition. The clone
++            # preserves the layer output used by other consumers.
++            result = output.clone()
++            result[:, 2:3].add_(delta.to(result.dtype))
++            return result
++
++        return add_visual
++
+     def _forward(self):
+-        return self.model(
+-            inputs_embeds=self.inputs,
+-            attention_mask=self.mask,
+-            position_ids=self.positions,
+-            cache_position=self.cache_positions,
+-            past_key_values=self.cache,
+-            use_cache=True,
+-            output_hidden_states=False,
+-        )
++        with ExitStack() as handles:
++            if self.deepstack is not None:
++                for layer, delta in zip(self.model.layers[:3], self.deepstack, strict=True):
++                    handles.enter_context(layer.register_forward_hook(self._injection_hook(delta)))
++            return self.model(
++                inputs_embeds=self.inputs,
++                attention_mask=self.mask,
++                position_ids=self.positions,
++                cache_position=self.cache_positions,
++                past_key_values=self.cache,
++                use_cache=True,
++                output_hidden_states=False,
++            )
+ 
+     def replay_audio(self, *, inputs_embeds, attention_mask, position_ids, cached_tokens):
+         if cached_tokens != self._tokens:
+             raise RuntimeError("fused Thinker audio cursor differs")
+-        self.inputs[:, :2].copy_(inputs_embeds)
+-        self.positions[:, :, :2].copy_(position_ids)
++        self.inputs[:, :self.prefix].copy_(inputs_embeds)
++        self.positions[:, :, :self.prefix].copy_(position_ids)
+         self.mask.zero_()
+-        self.mask[:, :, :2, : attention_mask.shape[-1]].copy_(attention_mask)
++        self.mask[:, :, :self.prefix, : attention_mask.shape[-1]].copy_(attention_mask)
+         self.audio_replays += 1
+         return SimpleNamespace(past_key_values=self.cache)
+ 
+     def replay_text(self, *, inputs_embeds, attention_mask, position_ids, cached_tokens):
+-        if cached_tokens != self._tokens + 2 or cached_tokens + 1 > self.capacity.thinker_tokens:
++        if cached_tokens != self._tokens + self.prefix or cached_tokens + 1 > self.capacity.thinker_tokens:
+             raise RuntimeError("fused Thinker text cursor/capacity differs")
+-        self.inputs[:, 2:].copy_(inputs_embeds)
+-        self.positions[:, :, 2:].copy_(position_ids)
+-        self.cache_positions.copy_(torch.arange(self._tokens, self._tokens + 3, device=self.device))
+-        self.mask[:, :, 2:, : attention_mask.shape[-1]].copy_(attention_mask)
++        self.inputs[:, self.prefix:].copy_(inputs_embeds)
++        self.positions[:, :, self.prefix:].copy_(position_ids)
++        self.cache_positions.copy_(torch.arange(self._tokens, self._tokens + self.width, device=self.device))
++        self.mask[:, :, self.prefix:, : attention_mask.shape[-1]].copy_(attention_mask)
+         self.graph.replay()
+-        self._tokens += 3
++        self._tokens += self.width
+         self.text_replays += 1
+         hidden = [None] * (self.accepted_hidden_layer + 1)
+         hidden[-1] = self.context[:, -1:]
+@@ -406,31 +472,46 @@ class FusedNativeThinker(D2ThinkerCudaGraphs):
+         generator = torch.Generator(device=self.device).manual_seed(42)
+         values = (
+             torch.randn(
+-                (1, 6, self.model.config.hidden_size),
++                (1, 2 * self.width, self.model.config.hidden_size),
+                 device=self.device,
+                 dtype=self.dtype,
+                 generator=generator,
+             )
+             * 0.1
+         )
++        prefix, width = self.prefix, self.width
++        features = None
++        if self.deepstack is not None:
++            features = torch.randn(self.deepstack.shape, device=self.device, dtype=self.dtype,
++                                   generator=generator) * 0.1
++
++        def visual_kwargs(index, tokens):
++            if features is None:
++                return {}
++            mask = torch.zeros(1, tokens, dtype=torch.bool, device=self.device)
++            mask[:, 2] = index == 0
++            embeddings = [layer.view(-1, layer.shape[-1])[:int(index == 0)] for layer in features]
++            return dict(visual_pos_masks=mask, deepstack_visual_embeds=embeddings)
++
+         expected = []
+         with inference_autocast(self.device, self.dtype):
+-            for start, width in ((0, 2), (2, 1), (3, 2), (5, 1)):
+-                order = torch.arange(start, start + width, device=self.device)
++            for start, length in ((0, prefix), (prefix, 1), (width, prefix), (width + prefix, 1)):
++                order = torch.arange(start, start + length, device=self.device)
+                 mask = (
+                     torch.arange(self.capacity.thinker_tokens, device=self.device)[None]
+                     <= order[:, None]
+                 )[None, None]
+                 result = self.model(
+-                    inputs_embeds=values[:, start : start + width],
++                    inputs_embeds=values[:, start : start + length],
+                     attention_mask=mask,
+                     position_ids=order[None, None].expand(4, 1, -1),
+                     cache_position=order,
+                     past_key_values=self.cache,
+                     use_cache=True,
+                     output_hidden_states=True,
++                    **(visual_kwargs(start // width, length) if length == prefix else {}),
+                 )
+-                if width == 1:
++                if length == 1:
+                     expected.append(
+                         (
+                             result.last_hidden_state.clone(),
+@@ -441,20 +522,21 @@ class FusedNativeThinker(D2ThinkerCudaGraphs):
+         fused_expected = []
+         with inference_autocast(self.device, self.dtype):
+             for index in range(2):
+-                start = index * 3
+-                order = torch.arange(start, start + 3, device=self.device)
++                start = index * width
++                order = torch.arange(start, start + width, device=self.device)
+                 mask = (
+                     torch.arange(self.capacity.thinker_tokens, device=self.device)[None]
+                     <= order[:, None]
+                 )[None, None]
+                 result = self.model(
+-                    inputs_embeds=values[:, start : start + 3],
++                    inputs_embeds=values[:, start : start + width],
+                     attention_mask=mask,
+                     position_ids=order[None, None].expand(4, 1, -1),
+                     cache_position=order,
+                     past_key_values=self.cache,
+                     use_cache=True,
+                     output_hidden_states=True,
++                    **visual_kwargs(index, width),
+                 )
+                 fused_expected.append(
+                     (
+@@ -465,24 +547,27 @@ class FusedNativeThinker(D2ThinkerCudaGraphs):
+         self.reset()
+         maximum = 0.0
+         for index in range(2):
+-            start = index * 3
+-            order = torch.arange(start, start + 3, device=self.device)
++            start = index * width
++            order = torch.arange(start, start + width, device=self.device)
+             mask = (
+                 torch.arange(self.capacity.thinker_tokens, device=self.device)[None]
+                 <= order[:, None]
+             )[None, None]
+             positions = order[None, None].expand(4, 1, -1)
++            if features is not None:
++                valid = torch.tensor([[index == 0]], device=self.device)
++                self.stage_deepstack(features, valid)
+             self.replay_audio(
+-                inputs_embeds=values[:, start : start + 2],
+-                attention_mask=mask[:, :, :2],
+-                position_ids=positions[:, :, :2],
++                inputs_embeds=values[:, start : start + prefix],
++                attention_mask=mask[:, :, :prefix],
++                position_ids=positions[:, :, :prefix],
+                 cached_tokens=start,
+             )
+             actual = self.replay_text(
+-                inputs_embeds=values[:, start + 2 : start + 3],
+-                attention_mask=mask[:, :, 2:],
+-                position_ids=positions[:, :, 2:],
+-                cached_tokens=start + 2,
++                inputs_embeds=values[:, start + prefix : start + width],
++                attention_mask=mask[:, :, prefix:],
++                position_ids=positions[:, :, prefix:],
++                cached_tokens=start + prefix,
+             )
+             for name, got, ref, fused_ref in zip(
+                 ("final", "context"),
+@@ -504,24 +589,26 @@ class FusedNativeThinker(D2ThinkerCudaGraphs):
+         self.reset()
+         # Changing the final (future relative to audio) token must leave both
+         # audio KV entries unchanged at EVERY layer of the fused forward.
+-        self.inputs.copy_(values[:, :3])
+-        self.positions.copy_(torch.arange(3, device=self.device)[None, None].expand(4, 1, -1))
++        self.inputs.copy_(values[:, :width])
++        self.positions.copy_(torch.arange(width, device=self.device)[None, None].expand(4, 1, -1))
+         self.mask.zero_()
+-        self.mask[..., :3] = torch.ones((3, 3), device=self.device, dtype=torch.bool).tril()
++        self.cache_positions.copy_(torch.arange(width, device=self.device))
++        self.mask[..., :width] = torch.ones((width, width), device=self.device, dtype=torch.bool).tril()
+         self.graph.replay()
+-        prefix = [
+-            (layer.keys[..., :2, :].clone(), layer.values[..., :2, :].clone())
++        prefix_cache = [
++            (layer.keys[..., :prefix, :].clone(), layer.values[..., :prefix, :].clone())
+             for layer in self.cache.layers
+         ]
+         self.reset()
+-        self.inputs[:, 2].add_(3.0)
++        self.inputs[:, prefix].add_(3.0)
+         self.graph.replay()
+-        for layer, (key, value) in zip(self.cache.layers, prefix, strict=True):
+-            torch.testing.assert_close(layer.keys[..., :2, :], key, atol=0, rtol=0)
+-            torch.testing.assert_close(layer.values[..., :2, :], value, atol=0, rtol=0)
++        for layer, (key, value) in zip(self.cache.layers, prefix_cache, strict=True):
++            torch.testing.assert_close(layer.keys[..., :prefix, :], key, atol=0, rtol=0)
++            torch.testing.assert_close(layer.values[..., :prefix, :], value, atol=0, rtol=0)
+         self.reset()
+         result = {
+             "frames": 2,
++            "visual_and_padded_slots_checked": features is not None,
+             "split_bf16_maximum_absolute_difference": maximum,
+             "graph_vs_fused_eager_passed": True,
+             "future_token_prefix_invariance_passed": True,
+diff --git a/model/backbone/qwen3-omni-D2/inference/session.py b/model/backbone/qwen3-omni-D2/inference/session.py
+index 4f22ca1b16e06daf62e9d3566010e372929e82aa..4340232c39494edfa28d7cbb32878c6e09df010c 100644
+--- a/model/backbone/qwen3-omni-D2/inference/session.py
++++ b/model/backbone/qwen3-omni-D2/inference/session.py
+@@ -210,8 +210,9 @@ class _MacroSession:
+         self.cuda_graph_backend = cuda_graph_backend
+         self.tokens_per_tick = getattr(model, "thinker_tokens_per_frame", 3)
+         self._vision_inputs = {}
+-        if self.tokens_per_tick == 4 and cuda_graph_backend is not None:
+-            raise ValueError("D2-Omni currently uses eager inference; its DeepStack CUDA graphs are not captured")
++        if (cuda_graph_backend is not None and
++                cuda_graph_backend.capacity.streams_per_tick != self.tokens_per_tick):
++            raise ValueError("Graph and model stream counts differ")
+         if (
+             self.device.type == "cuda"
+             and self.require_cuda_graphs
+@@ -393,6 +394,14 @@ class _MacroSession:
+             # Keeping this cursor on the CPU avoids synchronizing on the
+             # StaticLayer's device-side cumulative_length before each replay.
+             cached = self.system_prompt_tokens + int(unit_index) * self.tokens_per_tick * self.k
++        vision_inputs = self._vision_inputs
++        if self.cuda_graph_backend is not None and self.tokens_per_tick == 4:
++            self.cuda_graph_backend.thinker.stage_deepstack(
++                vision_inputs.get("vision_deepstack"), vision_inputs.get("vision_mask")
++            )
++            # The fixed-shape graph takes the dense slot directly. The eager
++            # branch compacts real tokens for Transformers' generic visual API.
++            vision_inputs = dict(vision_inputs, vision_deepstack=None)
+         prepared = self.model.inference_audio_prefill(
+             environment_audio=environment_audio,
+             self_audio=self_audio,
+@@ -401,7 +410,7 @@ class _MacroSession:
+             cached_tokens=cached,
+             valid_cached_tokens=cached,
+             position_offset_tokens=self.system_prompt_tokens,
+-            **self._vision_inputs,
++            **vision_inputs,
+         )
+         dtype = model_compute_dtype(self.model)
+         with measure_forward(self.timings, "thinker_audio_prefill", prepared.inputs_embeds.device):
+diff --git a/model/cached_experts.py b/model/cached_experts.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..797c2b3879fb5daaa68ff431eca5e20c9129b426
+--- /dev/null
++++ b/model/cached_experts.py
+@@ -0,0 +1,77 @@
++"""Keep the release's dequantized expert matrices on device between inference ticks."""
++
++import math
++
++import torch
++from transformers.integrations.moe import grouped_mm_experts_forward
++
++from model.frozen_moe_int8 import _dequantize_per_output_channel
++
++
++class CachedExperts(torch.nn.Module):
++    """The same per-channel rounding and grouped products as the Hopper INT8 path."""
++
++    has_gate = True
++    has_bias = False
++    is_transposed = False
++    forward = grouped_mm_experts_forward
++
++    def __init__(self, packed):
++        super().__init__()
++        self.num_experts = packed.num_experts
++        self.act_fn = packed.act_fn
++        for name in ("gate_up_proj", "down_proj"):
++            weight = _dequantize_per_output_channel(
++                getattr(packed, name + "_qweight"),
++                getattr(packed, name + "_scale"),
++                dtype=packed.compute_dtype,
++            )
++            self.register_buffer(name, weight, persistent=False)
++
++    def _apply_gate(self, gate_up):
++        gate, up = gate_up.chunk(2, dim=-1)
++        return self.act_fn(gate) * up
++
++
++@torch.no_grad()
++def cache_experts(model, *, max_extra_gib=None):
++    """Replace frozen INT8 experts after checkpoint restoration; no disk weights change."""
++    if model.training or any(p.requires_grad for p in model.parameters()):
++        raise ValueError("The expert cache requires a frozen inference model")
++    layers = [layer for component in (model.qwen.thinker, model.qwen.talker)
++              for layer in component.model.layers]
++    device = layers[0].mlp.experts.gate_up_proj_qweight.device
++    if device.type != "cuda" or torch.cuda.get_device_capability(device)[0] != 9:
++        raise ValueError("Use the cached expert mode with a Hopper GPU")
++    if max_extra_gib is not None and (not math.isfinite(max_extra_gib) or max_extra_gib <= 0):
++        raise ValueError("max_extra_gib must be a positive finite number")
++    limit = math.inf if max_extra_gib is None else int(max_extra_gib * 2**30)
++    selected = []
++    cache_bytes = 0
++    old_bytes = 0
++    largest_layer = 0
++    for layer in layers:
++        packed = layer.mlp.experts
++        if packed.compute_dtype != torch.bfloat16:
++            raise ValueError("The Hopper grouped expert path requires BF16 compute")
++        size = 2 * (packed.gate_up_proj_qweight.numel() + packed.down_proj_qweight.numel())
++        packed_size = packed.storage_bytes()
++        if cache_bytes - old_bytes + size - packed_size > limit:
++            continue
++        selected.append(layer)
++        cache_bytes += size
++        old_bytes += packed_size
++        largest_layer = max(largest_layer, size)
++    del packed
++    if not selected:
++        raise ValueError("Expert cache budget does not cover a layer")
++    # Replacing one layer at a time bounds the additional temporary allocation.
++    torch.cuda.empty_cache()
++    free, _ = torch.cuda.mem_get_info(device)
++    needed = cache_bytes - old_bytes + largest_layer
++    if free < needed:
++        raise MemoryError(f"Expert cache needs up to {needed / 2**30:.1f} free GiB, "
++                          f"found {free / 2**30:.1f}")
++    for layer in selected:
++        layer.mlp.experts = CachedExperts(layer.mlp.experts).eval()
++    return {"layers": len(selected), "cached_bytes": cache_bytes, "replaced_bytes": old_bytes}
+diff --git a/model/routed_experts.py b/model/routed_experts.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..f71d50fd4271158dcbf410dce512b70697a78191
+--- /dev/null
++++ b/model/routed_experts.py
+@@ -0,0 +1,76 @@
++"""Sparse INT8 expert decoding for one streaming tick, using only routed weights."""
++
++import torch
++import triton
++import triton.language as tl
++
++
++@triton.jit
++def _expert_gemv_kernel(x, ids, weight, scales, output,
++                        WIDTH: tl.constexpr, OUT: tl.constexpr, EXPERTS: tl.constexpr,
++                        ROUTES_PER_INPUT: tl.constexpr, BLOCK_K: tl.constexpr,
++                        BLOCK_OUT: tl.constexpr):
++    route = tl.program_id(1)
++    expert = tl.load(ids + route)
++    valid_expert = (expert >= 0) & (expert < EXPERTS)
++    expert = tl.minimum(tl.maximum(expert, 0), EXPERTS - 1)
++    rows = tl.program_id(0) * BLOCK_OUT + tl.arange(0, BLOCK_OUT)
++    cols = tl.arange(0, BLOCK_K)
++    inp = tl.load(x + (route // ROUTES_PER_INPUT) * WIDTH + cols, mask=cols < WIDTH, other=0)
++    packed = tl.load(weight + (expert * OUT + rows[:, None]) * WIDTH + cols[None, :],
++                     mask=(rows[:, None] < OUT) & (cols[None, :] < WIDTH), other=0)
++    scale = tl.load(scales + expert * OUT + rows, mask=rows < OUT, other=0)
++    # Match the released per-output BF16 dequantization before the dot product.
++    rounded = (packed.to(tl.float32) * scale.to(tl.bfloat16).to(tl.float32)[:, None]).to(tl.bfloat16)
++    acc = tl.sum(rounded.to(tl.float32) * inp[None, :].to(tl.float32), axis=1)
++    tl.store(output + route * OUT + rows, tl.where(valid_expert, acc, 0), mask=rows < OUT)
++
++
++def routed_linear(inputs, ids, weight, scales, routes_per_input):
++    experts, out, width = weight.shape
++    result = torch.empty((ids.numel(), out), dtype=torch.bfloat16, device=inputs.device)
++    _expert_gemv_kernel[(triton.cdiv(out, 4), ids.numel())](
++        inputs.to(torch.bfloat16).contiguous(), ids, weight, scales, result,
++        WIDTH=width, OUT=out, EXPERTS=experts, ROUTES_PER_INPUT=routes_per_input,
++        BLOCK_K=triton.next_power_of_2(width), BLOCK_OUT=4, num_warps=4,
++    )
++    return result
++
++
++class RoutedInt8Experts(torch.nn.Module):
++    def __init__(self, packed):
++        super().__init__()
++        self.packed = packed
++
++    def forward(self, inputs, top_k_index, top_k_weights):
++        packed = self.packed
++        if inputs.shape[0] > 4:
++            # System prompts use the release's grouped kernel.
++            return packed(inputs, top_k_index, top_k_weights)
++        ids = top_k_index.flatten().contiguous()
++        routes = top_k_index.shape[-1]
++        gate_up = routed_linear(inputs, ids, packed.gate_up_proj_qweight,
++                                packed.gate_up_proj_scale, routes)
++        gate, up = gate_up.chunk(2, dim=-1)
++        inner = packed.act_fn(gate) * up
++        projected = routed_linear(inner, ids, packed.down_proj_qweight,
++                                  packed.down_proj_scale, 1)
++        weighted = projected.view(*top_k_index.shape, -1) * top_k_weights[..., None]
++        return weighted.sum(dim=1).to(dtype=inputs.dtype)
++
++
++@torch.no_grad()
++def enable_routed_experts(model):
++    if model.training or any(p.requires_grad for p in model.parameters()):
++        raise ValueError("Routed decoding requires a frozen inference model")
++    layers = [layer for component in (model.qwen.thinker, model.qwen.talker)
++              for layer in component.model.layers]
++    for layer in layers:
++        packed = layer.mlp.experts
++        if (packed.compute_dtype != torch.bfloat16
++                or packed.gate_up_proj_qweight.device.type != "cuda"
++                or not all(t.is_contiguous() for t in packed.buffers())):
++            raise ValueError("Routed decoding expects contiguous CUDA INT8 experts with BF16 compute")
++    for layer in layers:
++        layer.mlp.experts = RoutedInt8Experts(layer.mlp.experts).eval()
++    return len(layers)
+diff --git a/scripts/evaluation/prepared.py b/scripts/evaluation/prepared.py
+index 7287efd72d820030f34ee5255bd4601b5a88248b..610b15ecac9c8e9ce7801667ba8e52dda0dd326c 100644
+--- a/scripts/evaluation/prepared.py
++++ b/scripts/evaluation/prepared.py
+@@ -122,9 +122,11 @@ class PreparedMelStream:
+         count = self.ticks_per_call * 8
+         if samples.numel() != self.ticks_per_call * 1280 or self.cursor + count > self.mel.shape[1]:
+             raise ValueError("Prepared mel and inference ticks differ")
+-        encoder = self.original.model.encoder
+         chunk = self.mel[:, self.cursor:self.cursor + count]
+         self.cursor += count
++        if hasattr(self.original, "push_mel"):
++            return self.original.push_mel(chunk)
++        encoder = self.original.model.encoder
+         with torch.no_grad():
+             return encoder.stream_uniform_mel(
+                 chunk.to(device=self.original.device, dtype=encoder.dtype),
+diff --git a/scripts/evaluation/run.py b/scripts/evaluation/run.py
+index 919c671c1a732ef8c95e1390dff18ad5d43d7088..d89860be9418855d998a71f83bc6aaa631c0e200 100644
+--- a/scripts/evaluation/run.py
++++ b/scripts/evaluation/run.py
+@@ -46,7 +46,13 @@ def run(args):
+             for row in rows for condition in args.conditions]
+     identity = dict(
+         schema="d2_omni.evaluation.v2", bundle=str(bundle), data_root=str(data_root),
+-        model=variant, input_mode="prepared_mel" if prepared_root else "waveform",
++        model=variant, expert_mode=("cached_bf16" if getattr(args, "cache_experts", False) else "int8"),
++        expert_cache_gib=getattr(args, "expert_cache_gib", None),
++        routed_experts=getattr(args, "routed_experts", False),
++        cuda_graphs=getattr(args, "cuda_graphs", False),
++        audio_graphs=getattr(args, "audio_graphs", False),
++        graph_audio_startup=getattr(args, "graph_audio_startup", False),
++        input_mode="prepared_mel" if prepared_root else "waveform",
+         manifest_sha256=digest(manifest_path), seed=cfg["seed"], plan=plan,
+         config_sha256=digest(bundle / "inference-config.json"),
+         checkpoint_manifest_sha256=digest(bundle / "finetuned/latest.json"),
+@@ -59,9 +65,11 @@ def run(args):
+     for name in ("scripts/evaluation/__main__.py", "scripts/evaluation/run.py",
+                  "scripts/evaluation/report.py", "scripts/evaluation/inputs.py",
+                  "scripts/evaluation/prepared.py",
+-                 "scripts/infer_omni.py", "model/release_bundle.py", "model/int8_runtime.py",
++                 "scripts/infer_omni.py", "model/cached_experts.py", "model/routed_experts.py", "model/release_bundle.py", "model/int8_runtime.py",
+                  "scripts/quantize_experts.py", "scripts/inference_checkpoint.py",
+                  "model/backbone/qwen3-omni-D2/inference/session.py",
++                 "model/backbone/qwen3-omni-D2/inference/cuda_graph.py",
++                 "model/backbone/qwen3-omni-D2/inference/live_graph.py",
+                  "model/backbone/qwen3-omni-D2/model/duplex.py"):
+         identity["code_sha256"][name] = digest(root / name)
+     if prepared_root:
+@@ -113,6 +121,13 @@ def main():
+     parser.add_argument("--data-root", type=Path, help="Root for manifest input/video paths; default: bundle")
+     parser.add_argument("--prepared-dataset", type=Path, help="Downloaded step9000 training-data release")
+     parser.add_argument("--model", choices=("finetuned", "base-d2"), default="finetuned")
++    parser.add_argument("--graph-audio-startup", action="store_true", help="Validate masked audio graph startup")
++    parser.add_argument("--audio-graphs", action="store_true", help="Capture audio encoders and waveform decoder")
++    parser.add_argument("--cuda-graphs", action="store_true", help="Capture a fused streaming Thinker and Talker")
++    parser.add_argument("--expert-cache-gib", type=float, help="Limit the additional frozen expert memory (GiB)")
++    group = parser.add_mutually_exclusive_group()
++    group.add_argument("--routed-experts", action="store_true", help="Use sparse INT8 streaming matvecs")
++    group.add_argument("--cache-experts", action="store_true", help="Cache BF16-dequantized experts on Hopper")
+     parser.add_argument("--cases", nargs="+", help="AVQA case names; default: all AVQA cases")
+     parser.add_argument("--limit", type=int)
+     parser.add_argument("--conditions", nargs="+", choices=CONDITIONS, default=list(DEFAULT_CONDITIONS))
+diff --git a/scripts/infer_omni.py b/scripts/infer_omni.py
+index eaa1db2fe505a66b8c195df87c9e15f2b6027038..47726764de31fd915f8db102878ee391596d4b23 100644
+--- a/scripts/infer_omni.py
++++ b/scripts/infer_omni.py
+@@ -128,8 +128,20 @@ def select_cases(cfg, tokenizer):
+     return cases
+ 
+ 
++def progress_logger(output):
++    output.mkdir(parents=True, exist_ok=True)
++
++    def log(event, **values):
++        record = dict(event=event, time=time.time(), job=os.environ.get("SLURM_JOB_ID"), **values)
++        with (output / "progress.jsonl").open("a") as stream:
++            stream.write(json.dumps(record, default=str) + "\n")
++        print(json.dumps(record, default=str), flush=True)
++
++    return log
++
++
+ @torch.no_grad()
+-def run(args, *, case_loader=None, resume=False, on_result=None):
++def load_runtime(args, log):
+     bundle = getattr(args, "bundle", None)
+     if bundle is not None:
+         from model.release_bundle import inference_config
+@@ -137,20 +149,12 @@ def run(args, *, case_loader=None, resume=False, on_result=None):
+         cfg = inference_config(bundle)
+     else:
+         cfg = json.loads(args.config.read_text())
+-    output = args.output
+-    output.mkdir(parents=True, exist_ok=True)
+-    torch.set_num_threads(4)
++    torch.set_num_threads(int(os.environ.get("SLURM_CPUS_PER_TASK", 4)))
+     torch.set_num_interop_threads(1)
+     device = torch.device("cuda:0")
+     torch.cuda.set_device(device)
+     torch.manual_seed(cfg["seed"])
+ 
+-    def log(event, **values):
+-        record = dict(event=event, time=time.time(), job=os.environ.get("SLURM_JOB_ID"), **values)
+-        with (output / "progress.jsonl").open("a") as stream:
+-            stream.write(json.dumps(record, default=str) + "\n")
+-        print(json.dumps(record, default=str), flush=True)
+-
+     log("loading_cpu_backbone", checkpoint_run=cfg["output"])
+     model, release = load_model(cfg["d2_source"], device="cpu", offline=True, training=True)
+     variant = getattr(args, "model", "finetuned")
+@@ -166,6 +170,33 @@ def run(args, *, case_loader=None, resume=False, on_result=None):
+                   if variant == "finetuned" else
+                   dict(step="base-d2", parameters_restored=0, manifest=None))
+     model.to(device=device).eval().requires_grad_(False)
++    return cfg, device, model, release, checkpoint
++
++
++@torch.no_grad()
++def run(args, *, case_loader=None, resume=False, on_result=None, runtime=None):
++    bundle = getattr(args, "bundle", None)
++    output = args.output
++    log = progress_logger(output)
++    cfg, device, model, release, checkpoint = runtime or load_runtime(args, log)
++    variant = getattr(args, "model", "finetuned")
++    expert_mode = "int8"
++    if getattr(args, "cache_experts", False):
++        expert_mode = "cached_bf16"
++    if getattr(args, "routed_experts", False):
++        if expert_mode != "int8":
++            raise ValueError("--cache-experts and --routed-experts are mutually exclusive")
++        from model.routed_experts import enable_routed_experts
++
++        expert_mode = "routed_int8"
++        log("routed_int8_ready", layers=enable_routed_experts(model))
++    if expert_mode == "cached_bf16":
++        from model.cached_experts import cache_experts
++
++        started = time.monotonic()
++        details = cache_experts(model, max_extra_gib=getattr(args, "expert_cache_gib", None))
++        torch.cuda.synchronize(device)
++        log("expert_cache_ready", seconds=time.monotonic() - started, **details)
+     gc.collect()
+     torch.cuda.empty_cache()
+     log(
+@@ -173,6 +204,7 @@ def run(args, *, case_loader=None, resume=False, on_result=None):
+         update=checkpoint["step"],
+         parameters_restored=checkpoint["parameters_restored"],
+         allocated_gb=torch.cuda.memory_allocated() / 2**30,
++        expert_mode=expert_mode,
+     )
+     if case_loader is not None:
+         cases = case_loader(cfg, model.processor)
+@@ -183,6 +215,8 @@ def run(args, *, case_loader=None, resume=False, on_result=None):
+     else:
+         cases = select_cases(cfg, model.processor.tokenizer)
+     results = []
++    graphs = None
++    audio_graphs = None
+     for case in cases:
+         torch.manual_seed(cfg["seed"])
+         folder = output / case["name"]
+@@ -192,6 +226,11 @@ def run(args, *, case_loader=None, resume=False, on_result=None):
+             result = json.loads(result_path.read_text())
+             if (result["name"] != case["name"]
+                     or result.get("evaluation") != case.get("evaluation")
++                    or result.get("expert_mode", "int8") != expert_mode
++                    or result.get("cuda_graphs", False) != getattr(args, "cuda_graphs", False)
++                    or result.get("audio_graphs", False) != (getattr(args, "audio_graphs", False)
++                                                             or getattr(args, "graph_audio_startup", False))
++                    or result.get("graph_audio_startup", False) != getattr(args, "graph_audio_startup", False)
+                     or result["checkpoint_update"] != checkpoint["step"]):
+                 raise ValueError(f"Saved result does not match this evaluation: {result_path}")
+             with wave.open(str(folder / "output.wav"), "rb") as saved_audio:
+@@ -211,15 +250,53 @@ def run(args, *, case_loader=None, resume=False, on_result=None):
+             link = folder / "video.mp4"
+             if not link.exists():
+                 link.symlink_to(Path(case["video_path"]).resolve())
++        use_graphs = getattr(args, "cuda_graphs", False)
++        if use_graphs:
++            from d2_qwen.inference.cuda_graph import D2CudaGraphBackend
++
++            if (graphs is None or graphs.capacity.native_frames < frames
++                    or graphs.capacity.prompt_capacity < len(case["prompt_ids"])):
++                capacity = max(frames, graphs.capacity.native_frames if graphs else 0, 2)
++                prefix = max(len(case["prompt_ids"]), graphs.capacity.prompt_capacity if graphs else 0)
++                graphs = None
++                gc.collect()
++                torch.cuda.empty_cache()
++                started = time.monotonic()
++                graphs = D2CudaGraphBackend(
++                    model, frames_per_unit=1, capacity_frames=capacity, fuse_audio_text=True,
++                    prompt_capacity=prefix,
++                )
++                torch.cuda.synchronize(device)
++                log("graph_capture", seconds=time.monotonic() - started, **graphs.metadata())
++            torch.manual_seed(cfg["seed"])
++        if getattr(args, "audio_graphs", False) or getattr(args, "graph_audio_startup", False):
++            from d2_qwen.inference.live_graph import LiveAudioGraphs
++
++            if audio_graphs is None or audio_graphs.waveform.capacity < frames:
++                audio_graphs = None
++                gc.collect()
++                torch.cuda.empty_cache()
++                started = time.monotonic()
++                # The waveform implementation validates 28 native frames before replay.
++                audio_graphs = LiveAudioGraphs(model, max(28, frames),
++                                              capture_startup=getattr(args, "graph_audio_startup", False))
++                torch.cuda.synchronize(device)
++                log("audio_graph_capture", seconds=time.monotonic() - started,
++                    capacity=audio_graphs.waveform.capacity,
++                    encoders=[g.parity for g in audio_graphs.encoders],
++                    waveform=audio_graphs.waveform.parity)
++            torch.manual_seed(cfg["seed"])
++        capacity = graphs.capacity.native_frames if use_graphs else frames
+         session = _MacroSession(
+             model=model,
+             device=device,
+             frames_per_unit=1,
+             max_context_frames=frames,
+-            kv_cache_capacity_frames=frames,
+-            kv_cache_capacity_effective_ms=frames * 80,
+-            require_cuda_graphs=False,
+-            cuda_graph_backend=None,
++            kv_cache_capacity_frames=capacity,
++            kv_cache_capacity_effective_ms=capacity * 80,
++            require_cuda_graphs=use_graphs,
++            cuda_graph_backend=graphs,
++            live_audio_graphs=audio_graphs,
+             sampling=SamplingConfig(),
+             checkpoint_metadata=dict(update=checkpoint["step"], run=cfg["output"], release=release),
+             logical_frames=frames,
+@@ -285,6 +362,10 @@ def run(args, *, case_loader=None, resume=False, on_result=None):
+             wall_seconds=time.monotonic() - started,
+             teacher_forcing=False,
+             model_variant=variant,
++            expert_mode=expert_mode,
++            cuda_graphs=use_graphs,
++            audio_graphs=audio_graphs is not None,
++            graph_audio_startup=getattr(args, "graph_audio_startup", False),
+             environment_input_mode=("prepared_mel" if "environment_mel" in case else "waveform"),
+             output_rms=float(np.sqrt(np.mean(signal**2))),
+             output_peak=float(np.max(np.abs(signal))),
+@@ -357,4 +438,11 @@ if __name__ == "__main__":
+     parser.add_argument("--config", type=Path, default=Path("configs/train-sls.json"))
+     parser.add_argument("--bundle", type=Path, help="Complete local release, such as weight/base_1030")
+     parser.add_argument("--output", type=Path, default=Path("runs/inference-step1000"))
++    parser.add_argument("--graph-audio-startup", action="store_true", help="Validate masked audio graph startup")
++    parser.add_argument("--audio-graphs", action="store_true", help="Capture audio encoders and waveform decoder")
++    parser.add_argument("--cuda-graphs", action="store_true", help="Capture a fused streaming Thinker and Talker")
++    parser.add_argument("--expert-cache-gib", type=float, help="Limit the additional frozen expert memory (GiB)")
++    group = parser.add_mutually_exclusive_group()
++    group.add_argument("--routed-experts", action="store_true", help="Use sparse INT8 streaming matvecs")
++    group.add_argument("--cache-experts", action="store_true", help="Cache BF16-dequantized experts on Hopper")
+     run(parser.parse_args())

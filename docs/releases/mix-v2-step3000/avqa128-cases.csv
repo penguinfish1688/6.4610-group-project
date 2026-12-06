@@ -1,0 +1,513 @@
+case_id,condition,donor_id,reference,prediction,correct,invalid,reference_text,generated_text
+avqa-probe-xl-r0-g0-000,correct,,C,C,True,False,C. hail,C. hail
+avqa-probe-xl-r0-g0-000,scene_audio_muted,,C,C,True,False,C. hail,C. hail
+avqa-probe-xl-r0-g0-000,padding,,C,C,True,False,C. hail,C. hail
+avqa-probe-xl-r0-g0-000,mismatched,avqa-probe-xl-r0-g0-001,C,C,True,False,C. hail,C. hail
+avqa-probe-xl-r0-g0-001,correct,,C,A,False,False,C. Stamp one's foot,A. Rope skipping
+avqa-probe-xl-r0-g0-001,scene_audio_muted,,C,A,False,False,C. Stamp one's foot,A. Rope skipping
+avqa-probe-xl-r0-g0-001,padding,,C,A,False,False,C. Stamp one's foot,A. Rope skipping
+avqa-probe-xl-r0-g0-001,mismatched,avqa-probe-xl-r0-g0-002,C,C,True,False,C. Stamp one's foot,C. Stamp one's foot
+avqa-probe-xl-r0-g0-002,correct,,C,C,True,False,C. The duckling barks,C. The duckling barks
+avqa-probe-xl-r0-g0-002,scene_audio_muted,,C,D,False,False,C. The duckling barks,D. Gosling calls
+avqa-probe-xl-r0-g0-002,padding,,C,B,False,False,C. The duckling barks,B. chip
+avqa-probe-xl-r0-g0-002,mismatched,avqa-probe-xl-r0-g0-003,C,B,False,False,C. The duckling barks,B. chip
+avqa-probe-xl-r0-g0-003,correct,,D,C,False,False,D. watering,C. Spraying pesticides
+avqa-probe-xl-r0-g0-003,scene_audio_muted,,D,C,False,False,D. watering,C. Spraying pesticides
+avqa-probe-xl-r0-g0-003,padding,,D,C,False,False,D. watering,C. Spraying pesticides
+avqa-probe-xl-r0-g0-003,mismatched,avqa-probe-xl-r0-g0-004,D,C,False,False,D. watering,C. Spraying pesticides
+avqa-probe-xl-r0-g0-004,correct,,C,C,True,False,C. Setting off fireworks,C. Setting off fireworks
+avqa-probe-xl-r0-g0-004,scene_audio_muted,,C,C,True,False,C. Setting off fireworks,C. Setting off fireworks
+avqa-probe-xl-r0-g0-004,padding,,C,C,True,False,C. Setting off fireworks,C. Setting off fireworks
+avqa-probe-xl-r0-g0-004,mismatched,avqa-probe-xl-r0-g0-005,C,C,True,False,C. Setting off fireworks,C. Setting off fireworks
+avqa-probe-xl-r0-g0-005,correct,,B,B,True,False,B. sheep,B. sheep
+avqa-probe-xl-r0-g0-005,scene_audio_muted,,B,B,True,False,B. sheep,B. sheep
+avqa-probe-xl-r0-g0-005,padding,,B,B,True,False,B. sheep,B. sheep
+avqa-probe-xl-r0-g0-005,mismatched,avqa-probe-xl-r0-g0-006,B,B,True,False,B. sheep,B. sheep
+avqa-probe-xl-r0-g0-006,correct,,A,A,True,False,A. donkey,A. donkey
+avqa-probe-xl-r0-g0-006,scene_audio_muted,,A,A,True,False,A. donkey,A. donkey
+avqa-probe-xl-r0-g0-006,padding,,A,A,True,False,A. donkey,A. donkey
+avqa-probe-xl-r0-g0-006,mismatched,avqa-probe-xl-r0-g0-007,A,A,True,False,A. donkey,A. donkey
+avqa-probe-xl-r0-g0-007,correct,,B,B,True,False,B. Car repair,B. Car repair
+avqa-probe-xl-r0-g0-007,scene_audio_muted,,B,B,True,False,B. Car repair,B. Car repair
+avqa-probe-xl-r0-g0-007,padding,,B,C,False,False,B. Car repair,C. Crushing of plastic bottles
+avqa-probe-xl-r0-g0-007,mismatched,avqa-probe-xl-r0-g0-008,B,C,False,False,B. Car repair,C. Crushing of plastic bottles
+avqa-probe-xl-r0-g0-008,correct,,A,A,True,False,A. Play with water,A. Play with water
+avqa-probe-xl-r0-g0-008,scene_audio_muted,,A,A,True,False,A. Play with water,A. Play with water
+avqa-probe-xl-r0-g0-008,padding,,A,A,True,False,A. Play with water,A. Play with water
+avqa-probe-xl-r0-g0-008,mismatched,avqa-probe-xl-r0-g0-009,A,A,True,False,A. Play with water,A. Play with water
+avqa-probe-xl-r0-g0-009,correct,,C,D,False,False,C. Birdsong,D. pheasant
+avqa-probe-xl-r0-g0-009,scene_audio_muted,,C,D,False,False,C. Birdsong,D. pheasant
+avqa-probe-xl-r0-g0-009,padding,,C,C,True,False,C. Birdsong,C. Birdsong
+avqa-probe-xl-r0-g0-009,mismatched,avqa-probe-xl-r0-g0-010,C,C,True,False,C. Birdsong,C. Birdsong
+avqa-probe-xl-r0-g0-010,correct,,D,D,True,False,D. Birdsong,D. Birdsong
+avqa-probe-xl-r0-g0-010,scene_audio_muted,,D,B,False,False,D. Birdsong,B. dove
+avqa-probe-xl-r0-g0-010,padding,,D,D,True,False,D. Birdsong,D. Birdsong
+avqa-probe-xl-r0-g0-010,mismatched,avqa-probe-xl-r0-g0-011,D,D,True,False,D. Birdsong,D. Birdsong
+avqa-probe-xl-r0-g0-011,correct,,B,B,True,False,B. It's windy,B. It's windy
+avqa-probe-xl-r0-g0-011,scene_audio_muted,,B,B,True,False,B. It's windy,B. It's windy
+avqa-probe-xl-r0-g0-011,padding,,B,B,True,False,B. It's windy,B. It's windy
+avqa-probe-xl-r0-g0-011,mismatched,avqa-probe-xl-r0-g0-012,B,B,True,False,B. It's windy,B. It's windy
+avqa-probe-xl-r0-g0-012,correct,,D,D,True,False,D. sound of wind,D. sound of wind
+avqa-probe-xl-r0-g0-012,scene_audio_muted,,D,D,True,False,D. sound of wind,D. sound of wind
+avqa-probe-xl-r0-g0-012,padding,,D,D,True,False,D. sound of wind,D. sound of wind
+avqa-probe-xl-r0-g0-012,mismatched,avqa-probe-xl-r0-g0-013,D,D,True,False,D. sound of wind,D. sound of wind
+avqa-probe-xl-r0-g0-013,correct,,A,A,True,False,A. Otter,A. Otter
+avqa-probe-xl-r0-g0-013,scene_audio_muted,,A,A,True,False,A. Otter,A. Otter
+avqa-probe-xl-r0-g0-013,padding,,A,A,True,False,A. Otter,A. Otter
+avqa-probe-xl-r0-g0-013,mismatched,avqa-probe-xl-r0-g0-014,A,A,True,False,A. Otter,A. Otter
+avqa-probe-xl-r0-g0-014,correct,,C,C,True,False,C. frog,C. frog
+avqa-probe-xl-r0-g0-014,scene_audio_muted,,C,C,True,False,C. frog,C. frog
+avqa-probe-xl-r0-g0-014,padding,,C,C,True,False,C. frog,C. frog
+avqa-probe-xl-r0-g0-014,mismatched,avqa-probe-xl-r0-g0-015,C,C,True,False,C. frog,C. frog
+avqa-probe-xl-r0-g0-015,correct,,A,A,True,False,A. metro,A. metro
+avqa-probe-xl-r0-g0-015,scene_audio_muted,,A,A,True,False,A. metro,A. metro
+avqa-probe-xl-r0-g0-015,padding,,A,A,True,False,A. metro,A. metro
+avqa-probe-xl-r0-g0-015,mismatched,avqa-probe-xl-r0-g0-016,A,D,False,False,A. metro,D. Trolley bus
+avqa-probe-xl-r0-g0-016,correct,,D,D,True,False,D. fire engine,D. fire engine
+avqa-probe-xl-r0-g0-016,scene_audio_muted,,D,A,False,False,D. fire engine,A. train
+avqa-probe-xl-r0-g0-016,padding,,D,D,True,False,D. fire engine,D. fire engine
+avqa-probe-xl-r0-g0-016,mismatched,avqa-probe-xl-r0-g0-017,D,D,True,False,D. fire engine,D. fire engine
+avqa-probe-xl-r0-g0-017,correct,,A,A,True,False,A. cattle,A. cattle
+avqa-probe-xl-r0-g0-017,scene_audio_muted,,A,A,True,False,A. cattle,A. cattle
+avqa-probe-xl-r0-g0-017,padding,,A,A,True,False,A. cattle,A. cattle
+avqa-probe-xl-r0-g0-017,mismatched,avqa-probe-xl-r0-g0-018,A,A,True,False,A. cattle,A. cattle
+avqa-probe-xl-r0-g0-018,correct,,A,A,True,False,A. dog,A. dog
+avqa-probe-xl-r0-g0-018,scene_audio_muted,,A,A,True,False,A. dog,A. dog
+avqa-probe-xl-r0-g0-018,padding,,A,A,True,False,A. dog,A. dog
+avqa-probe-xl-r0-g0-018,mismatched,avqa-probe-xl-r0-g0-019,A,A,True,False,A. dog,A. dog
+avqa-probe-xl-r0-g0-019,correct,,D,D,True,False,D. dog,D. dog
+avqa-probe-xl-r0-g0-019,scene_audio_muted,,D,D,True,False,D. dog,D. dog
+avqa-probe-xl-r0-g0-019,padding,,D,D,True,False,D. dog,D. dog
+avqa-probe-xl-r0-g0-019,mismatched,avqa-probe-xl-r0-g0-020,D,D,True,False,D. dog,D. dog
+avqa-probe-xl-r0-g0-020,correct,,C,C,True,False,C. street,C. street
+avqa-probe-xl-r0-g0-020,scene_audio_muted,,C,C,True,False,C. street,C. street
+avqa-probe-xl-r0-g0-020,padding,,C,C,True,False,C. street,C. street
+avqa-probe-xl-r0-g0-020,mismatched,avqa-probe-xl-r0-g0-021,C,B,False,False,C. street,B. under the tree
+avqa-probe-xl-r0-g0-021,correct,,C,C,True,False,C. Bird's nest,C. Bird's nest
+avqa-probe-xl-r0-g0-021,scene_audio_muted,,C,C,True,False,C. Bird's nest,C. Bird's nest
+avqa-probe-xl-r0-g0-021,padding,,C,A,False,False,C. Bird's nest,A. bird
+avqa-probe-xl-r0-g0-021,mismatched,avqa-probe-xl-r0-g0-022,C,C,True,False,C. Bird's nest,C. Bird's nest
+avqa-probe-xl-r0-g0-022,correct,,A,A,True,False,A. police car,A. police car
+avqa-probe-xl-r0-g0-022,scene_audio_muted,,A,B,False,False,A. police car,B. Engine acceleration
+avqa-probe-xl-r0-g0-022,padding,,A,C,False,False,A. police car,C. ambulance
+avqa-probe-xl-r0-g0-022,mismatched,avqa-probe-xl-r0-g0-023,A,A,True,False,A. police car,A. police car
+avqa-probe-xl-r0-g0-023,correct,,D,D,True,False,D. racing,D. racing
+avqa-probe-xl-r0-g0-023,scene_audio_muted,,D,D,True,False,D. racing,D. racing
+avqa-probe-xl-r0-g0-023,padding,,D,D,True,False,D. racing,D. racing
+avqa-probe-xl-r0-g0-023,mismatched,avqa-probe-xl-r0-g0-024,D,D,True,False,D. racing,D. racing
+avqa-probe-xl-r0-g0-024,correct,,D,D,True,False,D. soldier,D. soldier
+avqa-probe-xl-r0-g0-024,scene_audio_muted,,D,D,True,False,D. soldier,D. soldier
+avqa-probe-xl-r0-g0-024,padding,,D,D,True,False,D. soldier,D. soldier
+avqa-probe-xl-r0-g0-024,mismatched,avqa-probe-xl-r0-g0-025,D,D,True,False,D. soldier,D. soldier
+avqa-probe-xl-r0-g0-025,correct,,C,C,True,False,C. red,C. red
+avqa-probe-xl-r0-g0-025,scene_audio_muted,,C,C,True,False,C. red,C. red
+avqa-probe-xl-r0-g0-025,padding,,C,C,True,False,C. red,C. red
+avqa-probe-xl-r0-g0-025,mismatched,avqa-probe-xl-r0-g0-026,C,C,True,False,C. red,C. red
+avqa-probe-xl-r0-g0-026,correct,,C,C,True,False,C. donkey,C. donkey
+avqa-probe-xl-r0-g0-026,scene_audio_muted,,C,C,True,False,C. donkey,C. donkey
+avqa-probe-xl-r0-g0-026,padding,,C,A,False,False,C. donkey,A. cattle
+avqa-probe-xl-r0-g0-026,mismatched,avqa-probe-xl-r0-g0-027,C,A,False,False,C. donkey,A. cattle
+avqa-probe-xl-r0-g0-027,correct,,C,C,True,False,C. On track,C. On track
+avqa-probe-xl-r0-g0-027,scene_audio_muted,,C,C,True,False,C. On track,C. On track
+avqa-probe-xl-r0-g0-027,padding,,C,C,True,False,C. On track,C. On track
+avqa-probe-xl-r0-g0-027,mismatched,avqa-probe-xl-r0-g0-028,C,C,True,False,C. On track,C. On track
+avqa-probe-xl-r0-g0-028,correct,,D,D,True,False,D. aircraft,D. aircraft
+avqa-probe-xl-r0-g0-028,scene_audio_muted,,D,D,True,False,D. aircraft,D. aircraft
+avqa-probe-xl-r0-g0-028,padding,,D,A,False,False,D. aircraft,A. land
+avqa-probe-xl-r0-g0-028,mismatched,avqa-probe-xl-r0-g0-029,D,D,True,False,D. aircraft,D. aircraft
+avqa-probe-xl-r0-g0-029,correct,,C,C,True,False,C. riding,C. riding
+avqa-probe-xl-r0-g0-029,scene_audio_muted,,C,C,True,False,C. riding,C. riding
+avqa-probe-xl-r0-g0-029,padding,,C,C,True,False,C. riding,C. riding
+avqa-probe-xl-r0-g0-029,mismatched,avqa-probe-xl-r0-g0-030,C,C,True,False,C. riding,C. riding
+avqa-probe-xl-r0-g0-030,correct,,C,C,True,False,C. Chipmunks,C. Chipmunks
+avqa-probe-xl-r0-g0-030,scene_audio_muted,,C,C,True,False,C. Chipmunks,C. Chipmunks
+avqa-probe-xl-r0-g0-030,padding,,C,C,True,False,C. Chipmunks,C. Chipmunks
+avqa-probe-xl-r0-g0-030,mismatched,avqa-probe-xl-r0-g0-031,C,C,True,False,C. Chipmunks,C. Chipmunks
+avqa-probe-xl-r0-g0-031,correct,,C,C,True,False,C. dove,C. dove
+avqa-probe-xl-r0-g0-031,scene_audio_muted,,C,C,True,False,C. dove,C. dove
+avqa-probe-xl-r0-g0-031,padding,,C,C,True,False,C. dove,C. dove
+avqa-probe-xl-r0-g0-031,mismatched,avqa-probe-xl-r1-g0-000,C,C,True,False,C. dove,C. dove
+avqa-probe-xl-r1-g0-000,correct,,A,A,True,False,A. On the road,A. On the road
+avqa-probe-xl-r1-g0-000,scene_audio_muted,,A,A,True,False,A. On the road,A. On the road
+avqa-probe-xl-r1-g0-000,padding,,A,A,True,False,A. On the road,A. On the road
+avqa-probe-xl-r1-g0-000,mismatched,avqa-probe-xl-r1-g0-001,A,C,False,False,A. On the road,C. street
+avqa-probe-xl-r1-g0-001,correct,,C,C,True,False,C. cattle,C. cattle
+avqa-probe-xl-r1-g0-001,scene_audio_muted,,C,C,True,False,C. cattle,C. cattle
+avqa-probe-xl-r1-g0-001,padding,,C,C,True,False,C. cattle,C. cattle
+avqa-probe-xl-r1-g0-001,mismatched,avqa-probe-xl-r1-g0-002,C,C,True,False,C. cattle,C. cattle
+avqa-probe-xl-r1-g0-002,correct,,D,D,True,False,D. Machine gun fire,D. Machine gun fire
+avqa-probe-xl-r1-g0-002,scene_audio_muted,,D,D,True,False,D. Machine gun fire,D. Machine gun fire
+avqa-probe-xl-r1-g0-002,padding,,D,D,True,False,D. Machine gun fire,D. Machine gun fire
+avqa-probe-xl-r1-g0-002,mismatched,avqa-probe-xl-r1-g0-003,D,D,True,False,D. Machine gun fire,D. Machine gun fire
+avqa-probe-xl-r1-g0-003,correct,,D,D,True,False,D. Racetrack,D. Racetrack
+avqa-probe-xl-r1-g0-003,scene_audio_muted,,D,D,True,False,D. Racetrack,D. Racetrack
+avqa-probe-xl-r1-g0-003,padding,,D,A,False,False,D. Racetrack,A. Expressway
+avqa-probe-xl-r1-g0-003,mismatched,avqa-probe-xl-r1-g0-004,D,D,True,False,D. Racetrack,D. Racetrack
+avqa-probe-xl-r1-g0-004,correct,,B,B,True,False,B. Setting off fireworks,B. Setting off fireworks
+avqa-probe-xl-r1-g0-004,scene_audio_muted,,B,B,True,False,B. Setting off fireworks,B. Setting off fireworks
+avqa-probe-xl-r1-g0-004,padding,,B,B,True,False,B. Setting off fireworks,B. Setting off fireworks
+avqa-probe-xl-r1-g0-004,mismatched,avqa-probe-xl-r1-g0-005,B,B,True,False,B. Setting off fireworks,B. Setting off fireworks
+avqa-probe-xl-r1-g0-005,correct,,A,A,True,False,A. Hyenas,A. Hyenas
+avqa-probe-xl-r1-g0-005,scene_audio_muted,,A,A,True,False,A. Hyenas,A. Hyenas
+avqa-probe-xl-r1-g0-005,padding,,A,A,True,False,A. Hyenas,A. Hyenas
+avqa-probe-xl-r1-g0-005,mismatched,avqa-probe-xl-r1-g0-006,A,A,True,False,A. Hyenas,A. Hyenas
+avqa-probe-xl-r1-g0-006,correct,,A,A,True,False,A. Block shot,A. Block shot
+avqa-probe-xl-r1-g0-006,scene_audio_muted,,A,A,True,False,A. Block shot,A. Block shot
+avqa-probe-xl-r1-g0-006,padding,,A,D,False,False,A. Block shot,D. Toys
+avqa-probe-xl-r1-g0-006,mismatched,avqa-probe-xl-r1-g0-007,A,C,False,False,A. Block shot,C. Shooting practice
+avqa-probe-xl-r1-g0-007,correct,,D,D,True,False,D. Machine gun fire,D. Machine gun fire
+avqa-probe-xl-r1-g0-007,scene_audio_muted,,D,D,True,False,D. Machine gun fire,D. Machine gun fire
+avqa-probe-xl-r1-g0-007,padding,,D,D,True,False,D. Machine gun fire,D. Machine gun fire
+avqa-probe-xl-r1-g0-007,mismatched,avqa-probe-xl-r1-g0-008,D,D,True,False,D. Machine gun fire,D. Machine gun fire
+avqa-probe-xl-r1-g0-008,correct,,A,A,True,False,A. sound of wind,A. sound of wind
+avqa-probe-xl-r1-g0-008,scene_audio_muted,,A,A,True,False,A. sound of wind,A. sound of wind
+avqa-probe-xl-r1-g0-008,padding,,A,A,True,False,A. sound of wind,A. sound of wind
+avqa-probe-xl-r1-g0-008,mismatched,avqa-probe-xl-r1-g0-009,A,A,True,False,A. sound of wind,A. sound of wind
+avqa-probe-xl-r1-g0-009,correct,,B,B,True,False,B. cattle,B. cattle
+avqa-probe-xl-r1-g0-009,scene_audio_muted,,B,B,True,False,B. cattle,B. cattle
+avqa-probe-xl-r1-g0-009,padding,,B,B,True,False,B. cattle,B. cattle
+avqa-probe-xl-r1-g0-009,mismatched,avqa-probe-xl-r1-g0-010,B,B,True,False,B. cattle,B. cattle
+avqa-probe-xl-r1-g0-010,correct,,D,D,True,False,D. The bus honked,D. The bus honked
+avqa-probe-xl-r1-g0-010,scene_audio_muted,,D,D,True,False,D. The bus honked,D. The bus honked
+avqa-probe-xl-r1-g0-010,padding,,D,D,True,False,D. The bus honked,D. The bus honked
+avqa-probe-xl-r1-g0-010,mismatched,avqa-probe-xl-r1-g0-011,D,D,True,False,D. The bus honked,D. The bus honked
+avqa-probe-xl-r1-g0-011,correct,,B,B,True,False,B. ambulance,B. ambulance
+avqa-probe-xl-r1-g0-011,scene_audio_muted,,B,B,True,False,B. ambulance,B. ambulance
+avqa-probe-xl-r1-g0-011,padding,,B,B,True,False,B. ambulance,B. ambulance
+avqa-probe-xl-r1-g0-011,mismatched,avqa-probe-xl-r1-g0-012,B,B,True,False,B. ambulance,B. ambulance
+avqa-probe-xl-r1-g0-012,correct,,C,C,True,False,C. Magpies eat,C. Magpies eat
+avqa-probe-xl-r1-g0-012,scene_audio_muted,,C,C,True,False,C. Magpies eat,C. Magpies eat
+avqa-probe-xl-r1-g0-012,padding,,C,A,False,False,C. Magpies eat,A. Birds flying about
+avqa-probe-xl-r1-g0-012,mismatched,avqa-probe-xl-r1-g0-013,C,A,False,False,C. Magpies eat,A. Birds flying about
+avqa-probe-xl-r1-g0-013,correct,,D,D,True,False,D. graze,D. graze
+avqa-probe-xl-r1-g0-013,scene_audio_muted,,D,D,True,False,D. graze,D. graze
+avqa-probe-xl-r1-g0-013,padding,,D,A,False,False,D. graze,A. Bow your head
+avqa-probe-xl-r1-g0-013,mismatched,avqa-probe-xl-r1-g0-014,D,A,False,False,D. graze,A. Bow your head
+avqa-probe-xl-r1-g0-014,correct,,B,B,True,False,B. skiing,B. skiing
+avqa-probe-xl-r1-g0-014,scene_audio_muted,,B,B,True,False,B. skiing,B. skiing
+avqa-probe-xl-r1-g0-014,padding,,B,B,True,False,B. skiing,B. skiing
+avqa-probe-xl-r1-g0-014,mismatched,avqa-probe-xl-r1-g0-015,B,C,False,False,B. skiing,C. Play with water
+avqa-probe-xl-r1-g0-015,correct,,D,D,True,False,D. racing,D. racing
+avqa-probe-xl-r1-g0-015,scene_audio_muted,,D,D,True,False,D. racing,D. racing
+avqa-probe-xl-r1-g0-015,padding,,D,A,False,False,D. racing,A. Car whistle
+avqa-probe-xl-r1-g0-015,mismatched,avqa-probe-xl-r1-g0-016,D,C,False,False,D. racing,C. Driving a police car
+avqa-probe-xl-r1-g0-016,correct,,C,C,True,False,C. tornado,C. tornado
+avqa-probe-xl-r1-g0-016,scene_audio_muted,,C,C,True,False,C. tornado,C. tornado
+avqa-probe-xl-r1-g0-016,padding,,C,C,True,False,C. tornado,C. tornado
+avqa-probe-xl-r1-g0-016,mismatched,avqa-probe-xl-r1-g0-017,C,C,True,False,C. tornado,C. tornado
+avqa-probe-xl-r1-g0-017,correct,,A,A,True,False,A. Otter,A. Otter
+avqa-probe-xl-r1-g0-017,scene_audio_muted,,A,A,True,False,A. Otter,A. Otter
+avqa-probe-xl-r1-g0-017,padding,,A,B,False,False,A. Otter,B. cat
+avqa-probe-xl-r1-g0-017,mismatched,avqa-probe-xl-r1-g0-018,A,B,False,False,A. Otter,B. cat
+avqa-probe-xl-r1-g0-018,correct,,C,C,True,False,C. racing,C. racing
+avqa-probe-xl-r1-g0-018,scene_audio_muted,,C,C,True,False,C. racing,C. racing
+avqa-probe-xl-r1-g0-018,padding,,C,C,True,False,C. racing,C. racing
+avqa-probe-xl-r1-g0-018,mismatched,avqa-probe-xl-r1-g0-019,C,C,True,False,C. racing,C. racing
+avqa-probe-xl-r1-g0-019,correct,,B,B,True,False,B. Riding a dog,B. Riding a dog
+avqa-probe-xl-r1-g0-019,scene_audio_muted,,B,B,True,False,B. Riding a dog,B. Riding a dog
+avqa-probe-xl-r1-g0-019,padding,,B,C,False,False,B. Riding a dog,C. riding
+avqa-probe-xl-r1-g0-019,mismatched,avqa-probe-xl-r1-g0-020,B,C,False,False,B. Riding a dog,C. riding
+avqa-probe-xl-r1-g0-020,correct,,A,A,True,False,A. helicopter,A. helicopter
+avqa-probe-xl-r1-g0-020,scene_audio_muted,,A,A,True,False,A. helicopter,A. helicopter
+avqa-probe-xl-r1-g0-020,padding,,A,A,True,False,A. helicopter,A. helicopter
+avqa-probe-xl-r1-g0-020,mismatched,avqa-probe-xl-r1-g0-021,A,A,True,False,A. helicopter,A. helicopter
+avqa-probe-xl-r1-g0-021,correct,,C,C,True,False,C. Birdsong,C. Birdsong
+avqa-probe-xl-r1-g0-021,scene_audio_muted,,C,C,True,False,C. Birdsong,C. Birdsong
+avqa-probe-xl-r1-g0-021,padding,,C,C,True,False,C. Birdsong,C. Birdsong
+avqa-probe-xl-r1-g0-021,mismatched,avqa-probe-xl-r1-g0-022,C,B,False,False,C. Birdsong,B. It's windy
+avqa-probe-xl-r1-g0-022,correct,,B,A,False,False,B. Mountaineering,A. skiing
+avqa-probe-xl-r1-g0-022,scene_audio_muted,,B,A,False,False,B. Mountaineering,A. skiing
+avqa-probe-xl-r1-g0-022,padding,,B,A,False,False,B. Mountaineering,A. skiing
+avqa-probe-xl-r1-g0-022,mismatched,avqa-probe-xl-r1-g0-023,B,C,False,False,B. Mountaineering,C. Tugline
+avqa-probe-xl-r1-g0-023,correct,,D,D,True,False,D. dove,D. dove
+avqa-probe-xl-r1-g0-023,scene_audio_muted,,D,D,True,False,D. dove,D. dove
+avqa-probe-xl-r1-g0-023,padding,,D,D,True,False,D. dove,D. dove
+avqa-probe-xl-r1-g0-023,mismatched,avqa-probe-xl-r1-g0-024,D,D,True,False,D. dove,D. dove
+avqa-probe-xl-r1-g0-024,correct,,C,C,True,False,C. Roller coaster running,C. Roller coaster running
+avqa-probe-xl-r1-g0-024,scene_audio_muted,,C,C,True,False,C. Roller coaster running,C. Roller coaster running
+avqa-probe-xl-r1-g0-024,padding,,C,C,True,False,C. Roller coaster running,C. Roller coaster running
+avqa-probe-xl-r1-g0-024,mismatched,avqa-probe-xl-r1-g0-025,C,C,True,False,C. Roller coaster running,C. Roller coaster running
+avqa-probe-xl-r1-g0-025,correct,,B,B,True,False,B. sound of wind,B. sound of wind
+avqa-probe-xl-r1-g0-025,scene_audio_muted,,B,B,True,False,B. sound of wind,B. sound of wind
+avqa-probe-xl-r1-g0-025,padding,,B,B,True,False,B. sound of wind,B. sound of wind
+avqa-probe-xl-r1-g0-025,mismatched,avqa-probe-xl-r1-g0-026,B,B,True,False,B. sound of wind,B. sound of wind
+avqa-probe-xl-r1-g0-026,correct,,C,C,True,False,C. motorboat,C. motorboat
+avqa-probe-xl-r1-g0-026,scene_audio_muted,,C,C,True,False,C. motorboat,C. motorboat
+avqa-probe-xl-r1-g0-026,padding,,C,C,True,False,C. motorboat,C. motorboat
+avqa-probe-xl-r1-g0-026,mismatched,avqa-probe-xl-r1-g0-027,C,A,False,False,C. motorboat,A. motorcycle
+avqa-probe-xl-r1-g0-027,correct,,B,B,True,False,B. frog,B. frog
+avqa-probe-xl-r1-g0-027,scene_audio_muted,,B,B,True,False,B. frog,B. frog
+avqa-probe-xl-r1-g0-027,padding,,B,B,True,False,B. frog,B. frog
+avqa-probe-xl-r1-g0-027,mismatched,avqa-probe-xl-r1-g0-028,B,B,True,False,B. frog,B. frog
+avqa-probe-xl-r1-g0-028,correct,,B,B,True,False,B. aircraft,B. aircraft
+avqa-probe-xl-r1-g0-028,scene_audio_muted,,B,B,True,False,B. aircraft,B. aircraft
+avqa-probe-xl-r1-g0-028,padding,,B,B,True,False,B. aircraft,B. aircraft
+avqa-probe-xl-r1-g0-028,mismatched,avqa-probe-xl-r1-g0-029,B,B,True,False,B. aircraft,B. aircraft
+avqa-probe-xl-r1-g0-029,correct,,C,C,True,False,C. motorboat,C. motorboat
+avqa-probe-xl-r1-g0-029,scene_audio_muted,,C,C,True,False,C. motorboat,C. motorboat
+avqa-probe-xl-r1-g0-029,padding,,C,C,True,False,C. motorboat,C. motorboat
+avqa-probe-xl-r1-g0-029,mismatched,avqa-probe-xl-r1-g0-030,C,C,True,False,C. motorboat,C. motorboat
+avqa-probe-xl-r1-g0-030,correct,,C,C,True,False,C. rowing,C. rowing
+avqa-probe-xl-r1-g0-030,scene_audio_muted,,C,C,True,False,C. rowing,C. rowing
+avqa-probe-xl-r1-g0-030,padding,,C,C,True,False,C. rowing,C. rowing
+avqa-probe-xl-r1-g0-030,mismatched,avqa-probe-xl-r1-g0-031,C,C,True,False,C. rowing,C. rowing
+avqa-probe-xl-r1-g0-031,correct,,A,A,True,False,A. skiing,A. skiing
+avqa-probe-xl-r1-g0-031,scene_audio_muted,,A,A,True,False,A. skiing,A. skiing
+avqa-probe-xl-r1-g0-031,padding,,A,A,True,False,A. skiing,A. skiing
+avqa-probe-xl-r1-g0-031,mismatched,avqa-probe-xl-r2-g0-000,A,A,True,False,A. skiing,A. skiing
+avqa-probe-xl-r2-g0-000,correct,,B,B,True,False,B. diving,B. diving
+avqa-probe-xl-r2-g0-000,scene_audio_muted,,B,B,True,False,B. diving,B. diving
+avqa-probe-xl-r2-g0-000,padding,,B,B,True,False,B. diving,B. diving
+avqa-probe-xl-r2-g0-000,mismatched,avqa-probe-xl-r2-g0-001,B,B,True,False,B. diving,B. diving
+avqa-probe-xl-r2-g0-001,correct,,A,A,True,False,A. aircraft,A. aircraft
+avqa-probe-xl-r2-g0-001,scene_audio_muted,,A,A,True,False,A. aircraft,A. aircraft
+avqa-probe-xl-r2-g0-001,padding,,A,A,True,False,A. aircraft,A. aircraft
+avqa-probe-xl-r2-g0-001,mismatched,avqa-probe-xl-r2-g0-002,A,A,True,False,A. aircraft,A. aircraft
+avqa-probe-xl-r2-g0-002,correct,,C,C,True,False,C. turkey,C. turkey
+avqa-probe-xl-r2-g0-002,scene_audio_muted,,C,C,True,False,C. turkey,C. turkey
+avqa-probe-xl-r2-g0-002,padding,,C,C,True,False,C. turkey,C. turkey
+avqa-probe-xl-r2-g0-002,mismatched,avqa-probe-xl-r2-g0-003,C,C,True,False,C. turkey,C. turkey
+avqa-probe-xl-r2-g0-003,correct,,D,A,False,False,D. tram,A. train
+avqa-probe-xl-r2-g0-003,scene_audio_muted,,D,A,False,False,D. tram,A. train
+avqa-probe-xl-r2-g0-003,padding,,D,A,False,False,D. tram,A. train
+avqa-probe-xl-r2-g0-003,mismatched,avqa-probe-xl-r2-g0-004,D,D,True,False,D. tram,D. tram
+avqa-probe-xl-r2-g0-004,correct,,A,A,True,False,A. ambulance,A. ambulance
+avqa-probe-xl-r2-g0-004,scene_audio_muted,,A,A,True,False,A. ambulance,A. ambulance
+avqa-probe-xl-r2-g0-004,padding,,A,A,True,False,A. ambulance,A. ambulance
+avqa-probe-xl-r2-g0-004,mismatched,avqa-probe-xl-r2-g0-005,A,A,True,False,A. ambulance,A. ambulance
+avqa-probe-xl-r2-g0-005,correct,,B,B,True,False,B. goose,B. goose
+avqa-probe-xl-r2-g0-005,scene_audio_muted,,B,B,True,False,B. goose,B. goose
+avqa-probe-xl-r2-g0-005,padding,,B,B,True,False,B. goose,B. goose
+avqa-probe-xl-r2-g0-005,mismatched,avqa-probe-xl-r2-g0-006,B,B,True,False,B. goose,B. goose
+avqa-probe-xl-r2-g0-006,correct,,A,A,True,False,A. helicopter,A. helicopter
+avqa-probe-xl-r2-g0-006,scene_audio_muted,,A,A,True,False,A. helicopter,A. helicopter
+avqa-probe-xl-r2-g0-006,padding,,A,A,True,False,A. helicopter,A. helicopter
+avqa-probe-xl-r2-g0-006,mismatched,avqa-probe-xl-r2-g0-007,A,A,True,False,A. helicopter,A. helicopter
+avqa-probe-xl-r2-g0-007,correct,,B,B,True,False,B. Thrush,B. Thrush
+avqa-probe-xl-r2-g0-007,scene_audio_muted,,B,B,True,False,B. Thrush,B. Thrush
+avqa-probe-xl-r2-g0-007,padding,,B,B,True,False,B. Thrush,B. Thrush
+avqa-probe-xl-r2-g0-007,mismatched,avqa-probe-xl-r2-g0-008,B,B,True,False,B. Thrush,B. Thrush
+avqa-probe-xl-r2-g0-008,correct,,C,C,True,False,C. police car,C. police car
+avqa-probe-xl-r2-g0-008,scene_audio_muted,,C,C,True,False,C. police car,C. police car
+avqa-probe-xl-r2-g0-008,padding,,C,C,True,False,C. police car,C. police car
+avqa-probe-xl-r2-g0-008,mismatched,avqa-probe-xl-r2-g0-009,C,C,True,False,C. police car,C. police car
+avqa-probe-xl-r2-g0-009,correct,,A,A,True,False,A. The sound of diving,A. The sound of diving
+avqa-probe-xl-r2-g0-009,scene_audio_muted,,A,A,True,False,A. The sound of diving,A. The sound of diving
+avqa-probe-xl-r2-g0-009,padding,,A,A,True,False,A. The sound of diving,A. The sound of diving
+avqa-probe-xl-r2-g0-009,mismatched,avqa-probe-xl-r2-g0-010,A,C,False,False,A. The sound of diving,C. The sound of a motorboat
+avqa-probe-xl-r2-g0-010,correct,,C,C,True,False,C. cattle,C. cattle
+avqa-probe-xl-r2-g0-010,scene_audio_muted,,C,C,True,False,C. cattle,C. cattle
+avqa-probe-xl-r2-g0-010,padding,,C,C,True,False,C. cattle,C. cattle
+avqa-probe-xl-r2-g0-010,mismatched,avqa-probe-xl-r2-g0-011,C,C,True,False,C. cattle,C. cattle
+avqa-probe-xl-r2-g0-011,correct,,C,C,True,False,C. chicken,C. chicken
+avqa-probe-xl-r2-g0-011,scene_audio_muted,,C,C,True,False,C. chicken,C. chicken
+avqa-probe-xl-r2-g0-011,padding,,C,C,True,False,C. chicken,C. chicken
+avqa-probe-xl-r2-g0-011,mismatched,avqa-probe-xl-r2-g0-012,C,C,True,False,C. chicken,C. chicken
+avqa-probe-xl-r2-g0-012,correct,,A,A,True,False,A. chicken,A. chicken
+avqa-probe-xl-r2-g0-012,scene_audio_muted,,A,A,True,False,A. chicken,A. chicken
+avqa-probe-xl-r2-g0-012,padding,,A,A,True,False,A. chicken,A. chicken
+avqa-probe-xl-r2-g0-012,mismatched,avqa-probe-xl-r2-g0-013,A,A,True,False,A. chicken,A. chicken
+avqa-probe-xl-r2-g0-013,correct,,D,D,True,False,D. sound of wind,D. sound of wind
+avqa-probe-xl-r2-g0-013,scene_audio_muted,,D,D,True,False,D. sound of wind,D. sound of wind
+avqa-probe-xl-r2-g0-013,padding,,D,D,True,False,D. sound of wind,D. sound of wind
+avqa-probe-xl-r2-g0-013,mismatched,avqa-probe-xl-r2-g0-014,D,D,True,False,D. sound of wind,D. sound of wind
+avqa-probe-xl-r2-g0-014,correct,,D,D,True,False,D. The dog barked,D. The dog barks
+avqa-probe-xl-r2-g0-014,scene_audio_muted,,D,D,True,False,D. The dog barked,D. The dog barked
+avqa-probe-xl-r2-g0-014,padding,,D,D,True,False,D. The dog barked,D. The dog barks
+avqa-probe-xl-r2-g0-014,mismatched,avqa-probe-xl-r2-g0-015,D,D,True,False,D. The dog barked,D. The dog barks
+avqa-probe-xl-r2-g0-015,correct,,D,D,True,False,D. Birdsong,D. Birdsong
+avqa-probe-xl-r2-g0-015,scene_audio_muted,,D,D,True,False,D. Birdsong,D. Birdsong
+avqa-probe-xl-r2-g0-015,padding,,D,D,True,False,D. Birdsong,D. Birdsong
+avqa-probe-xl-r2-g0-015,mismatched,avqa-probe-xl-r2-g0-016,D,D,True,False,D. Birdsong,D. Birdsong
+avqa-probe-xl-r2-g0-016,correct,,C,C,True,False,C. crow,C. crow
+avqa-probe-xl-r2-g0-016,scene_audio_muted,,C,D,False,False,C. crow,D. dove
+avqa-probe-xl-r2-g0-016,padding,,C,C,True,False,C. crow,C. crow
+avqa-probe-xl-r2-g0-016,mismatched,avqa-probe-xl-r2-g0-017,C,C,True,False,C. crow,C. crow
+avqa-probe-xl-r2-g0-017,correct,,D,D,True,False,D. dog,D. dog
+avqa-probe-xl-r2-g0-017,scene_audio_muted,,D,D,True,False,D. dog,D. dog
+avqa-probe-xl-r2-g0-017,padding,,D,D,True,False,D. dog,D. dog
+avqa-probe-xl-r2-g0-017,mismatched,avqa-probe-xl-r2-g0-018,D,D,True,False,D. dog,D. dog
+avqa-probe-xl-r2-g0-018,correct,,C,C,True,False,C. riding,C. riding
+avqa-probe-xl-r2-g0-018,scene_audio_muted,,C,C,True,False,C. riding,C. riding
+avqa-probe-xl-r2-g0-018,padding,,C,C,True,False,C. riding,C. riding
+avqa-probe-xl-r2-g0-018,mismatched,avqa-probe-xl-r2-g0-019,C,C,True,False,C. riding,C. riding
+avqa-probe-xl-r2-g0-019,correct,,D,D,True,False,D. cock,D. cock
+avqa-probe-xl-r2-g0-019,scene_audio_muted,,D,D,True,False,D. cock,D. cock
+avqa-probe-xl-r2-g0-019,padding,,D,B,False,False,D. cock,B. pheasant
+avqa-probe-xl-r2-g0-019,mismatched,avqa-probe-xl-r2-g0-020,D,D,True,False,D. cock,D. cock
+avqa-probe-xl-r2-g0-020,correct,,C,C,True,False,C. Volcanic explosion,C. Volcanic explosion
+avqa-probe-xl-r2-g0-020,scene_audio_muted,,C,C,True,False,C. Volcanic explosion,C. Volcanic explosion
+avqa-probe-xl-r2-g0-020,padding,,C,A,False,False,C. Volcanic explosion,A. fire
+avqa-probe-xl-r2-g0-020,mismatched,avqa-probe-xl-r2-g0-021,C,A,False,False,C. Volcanic explosion,A. fire
+avqa-probe-xl-r2-g0-021,correct,,B,B,True,False,B. Gun fire,B. Gun fire
+avqa-probe-xl-r2-g0-021,scene_audio_muted,,B,B,True,False,B. Gun fire,B. Gun fire
+avqa-probe-xl-r2-g0-021,padding,,B,B,True,False,B. Gun fire,B. Gun fire
+avqa-probe-xl-r2-g0-021,mismatched,avqa-probe-xl-r2-g0-022,B,B,True,False,B. Gun fire,B. Gun fire
+avqa-probe-xl-r2-g0-022,correct,,B,B,True,False,B. Roller coaster ride,B. Roller coaster ride
+avqa-probe-xl-r2-g0-022,scene_audio_muted,,B,B,True,False,B. Roller coaster ride,B. Roller coaster ride
+avqa-probe-xl-r2-g0-022,padding,,B,B,True,False,B. Roller coaster ride,B. Roller coaster ride
+avqa-probe-xl-r2-g0-022,mismatched,avqa-probe-xl-r2-g0-023,B,B,True,False,B. Roller coaster ride,B. Roller coaster ride
+avqa-probe-xl-r2-g0-023,correct,,A,A,True,False,A. dog,A. dog
+avqa-probe-xl-r2-g0-023,scene_audio_muted,,A,A,True,False,A. dog,A. dog
+avqa-probe-xl-r2-g0-023,padding,,A,A,True,False,A. dog,A. dog
+avqa-probe-xl-r2-g0-023,mismatched,avqa-probe-xl-r2-g0-024,A,A,True,False,A. dog,A. dog
+avqa-probe-xl-r2-g0-024,correct,,D,D,True,False,D. chicken,D. chicken
+avqa-probe-xl-r2-g0-024,scene_audio_muted,,D,D,True,False,D. chicken,D. chicken
+avqa-probe-xl-r2-g0-024,padding,,D,D,True,False,D. chicken,D. chicken
+avqa-probe-xl-r2-g0-024,mismatched,avqa-probe-xl-r2-g0-025,D,D,True,False,D. chicken,D. chicken
+avqa-probe-xl-r2-g0-025,correct,,A,A,True,False,A. cattle,A. cattle
+avqa-probe-xl-r2-g0-025,scene_audio_muted,,A,A,True,False,A. cattle,A. cattle
+avqa-probe-xl-r2-g0-025,padding,,A,A,True,False,A. cattle,A. cattle
+avqa-probe-xl-r2-g0-025,mismatched,avqa-probe-xl-r2-g0-026,A,A,True,False,A. cattle,A. cattle
+avqa-probe-xl-r2-g0-026,correct,,A,A,True,False,A. diving,A. diving
+avqa-probe-xl-r2-g0-026,scene_audio_muted,,A,A,True,False,A. diving,A. diving
+avqa-probe-xl-r2-g0-026,padding,,A,A,True,False,A. diving,A. diving
+avqa-probe-xl-r2-g0-026,mismatched,avqa-probe-xl-r2-g0-027,A,A,True,False,A. diving,A. diving
+avqa-probe-xl-r2-g0-027,correct,,C,C,True,False,C. aircraft,C. aircraft
+avqa-probe-xl-r2-g0-027,scene_audio_muted,,C,C,True,False,C. aircraft,C. aircraft
+avqa-probe-xl-r2-g0-027,padding,,C,C,True,False,C. aircraft,C. aircraft
+avqa-probe-xl-r2-g0-027,mismatched,avqa-probe-xl-r2-g0-028,C,B,False,False,C. aircraft,B. Speedboat
+avqa-probe-xl-r2-g0-028,correct,,D,D,True,False,D. enjoy a hot spring,D. Enjoy a hot spring
+avqa-probe-xl-r2-g0-028,scene_audio_muted,,D,D,True,False,D. enjoy a hot spring,D. Enjoy a hot spring
+avqa-probe-xl-r2-g0-028,padding,,D,B,False,False,D. enjoy a hot spring,B. Look at the scenery
+avqa-probe-xl-r2-g0-028,mismatched,avqa-probe-xl-r2-g0-029,D,B,False,False,D. enjoy a hot spring,B. Look at the scenery
+avqa-probe-xl-r2-g0-029,correct,,B,B,True,False,B. Thunder,B. thunder
+avqa-probe-xl-r2-g0-029,scene_audio_muted,,B,B,True,False,B. Thunder,B. thunder
+avqa-probe-xl-r2-g0-029,padding,,B,B,True,False,B. Thunder,B. thunder
+avqa-probe-xl-r2-g0-029,mismatched,avqa-probe-xl-r2-g0-030,B,B,True,False,B. Thunder,B. thunder
+avqa-probe-xl-r2-g0-030,correct,,A,D,False,False,A. cuckoo,D. Oriols
+avqa-probe-xl-r2-g0-030,scene_audio_muted,,A,D,False,False,A. cuckoo,D. Oriols
+avqa-probe-xl-r2-g0-030,padding,,A,A,True,False,A. cuckoo,A. cuckoo
+avqa-probe-xl-r2-g0-030,mismatched,avqa-probe-xl-r2-g0-031,A,A,True,False,A. cuckoo,A. Kucoo
+avqa-probe-xl-r2-g0-031,correct,,A,A,True,False,A. waterfall,A. waterfall
+avqa-probe-xl-r2-g0-031,scene_audio_muted,,A,A,True,False,A. waterfall,A. waterfall
+avqa-probe-xl-r2-g0-031,padding,,A,A,True,False,A. waterfall,A. waterfall
+avqa-probe-xl-r2-g0-031,mismatched,avqa-probe-xl-r3-g0-000,A,A,True,False,A. waterfall,A. waterfall
+avqa-probe-xl-r3-g0-000,correct,,B,B,True,False,B. crow,B. crow
+avqa-probe-xl-r3-g0-000,scene_audio_muted,,B,B,True,False,B. crow,B. crow
+avqa-probe-xl-r3-g0-000,padding,,B,B,True,False,B. crow,B. crow
+avqa-probe-xl-r3-g0-000,mismatched,avqa-probe-xl-r3-g0-001,B,B,True,False,B. crow,B. crow
+avqa-probe-xl-r3-g0-001,correct,,A,A,True,False,A. train,A. train
+avqa-probe-xl-r3-g0-001,scene_audio_muted,,A,A,True,False,A. train,A. train
+avqa-probe-xl-r3-g0-001,padding,,A,A,True,False,A. train,A. train
+avqa-probe-xl-r3-g0-001,mismatched,avqa-probe-xl-r3-g0-002,A,A,True,False,A. train,A. train
+avqa-probe-xl-r3-g0-002,correct,,B,B,True,False,B. cat,B. cat
+avqa-probe-xl-r3-g0-002,scene_audio_muted,,B,B,True,False,B. cat,B. cat
+avqa-probe-xl-r3-g0-002,padding,,B,B,True,False,B. cat,B. cat
+avqa-probe-xl-r3-g0-002,mismatched,avqa-probe-xl-r3-g0-003,B,A,False,False,B. cat,A. bird
+avqa-probe-xl-r3-g0-003,correct,,A,A,True,False,A. bird,A. bird
+avqa-probe-xl-r3-g0-003,scene_audio_muted,,A,A,True,False,A. bird,A. bird
+avqa-probe-xl-r3-g0-003,padding,,A,A,True,False,A. bird,A. bird
+avqa-probe-xl-r3-g0-003,mismatched,avqa-probe-xl-r3-g0-004,A,A,True,False,A. bird,A. bird
+avqa-probe-xl-r3-g0-004,correct,,D,D,True,False,D. Machine gun fire,D. Machine gun fire
+avqa-probe-xl-r3-g0-004,scene_audio_muted,,D,D,True,False,D. Machine gun fire,D. Machine gun fire
+avqa-probe-xl-r3-g0-004,padding,,D,D,True,False,D. Machine gun fire,D. Machine gun fire
+avqa-probe-xl-r3-g0-004,mismatched,avqa-probe-xl-r3-g0-005,D,D,True,False,D. Machine gun fire,D. Machine gun fire
+avqa-probe-xl-r3-g0-005,correct,,D,D,True,False,D. riding,D. riding
+avqa-probe-xl-r3-g0-005,scene_audio_muted,,D,D,True,False,D. riding,D. riding
+avqa-probe-xl-r3-g0-005,padding,,D,D,True,False,D. riding,D. riding
+avqa-probe-xl-r3-g0-005,mismatched,avqa-probe-xl-r3-g0-006,D,A,False,False,D. riding,A. racing
+avqa-probe-xl-r3-g0-006,correct,,C,C,True,False,C. Siren,C. Siren
+avqa-probe-xl-r3-g0-006,scene_audio_muted,,C,C,True,False,C. Siren,C. Siren
+avqa-probe-xl-r3-g0-006,padding,,C,C,True,False,C. Siren,C. Siren
+avqa-probe-xl-r3-g0-006,mismatched,avqa-probe-xl-r3-g0-007,C,A,False,False,C. Siren,A. train
+avqa-probe-xl-r3-g0-007,correct,,C,A,False,False,C. tram,A. train
+avqa-probe-xl-r3-g0-007,scene_audio_muted,,C,A,False,False,C. tram,A. train
+avqa-probe-xl-r3-g0-007,padding,,C,A,False,False,C. tram,A. train
+avqa-probe-xl-r3-g0-007,mismatched,avqa-probe-xl-r3-g0-008,C,D,False,False,C. tram,D. transit
+avqa-probe-xl-r3-g0-008,correct,,D,D,True,False,D. aircraft,D. aircraft
+avqa-probe-xl-r3-g0-008,scene_audio_muted,,D,D,True,False,D. aircraft,D. aircraft
+avqa-probe-xl-r3-g0-008,padding,,D,D,True,False,D. aircraft,D. aircraft
+avqa-probe-xl-r3-g0-008,mismatched,avqa-probe-xl-r3-g0-009,D,D,True,False,D. aircraft,D. aircraft
+avqa-probe-xl-r3-g0-009,correct,,B,B,True,False,B. Car horn,B. Car horn
+avqa-probe-xl-r3-g0-009,scene_audio_muted,,B,B,True,False,B. Car horn,B. Car horn
+avqa-probe-xl-r3-g0-009,padding,,B,A,False,False,B. Car horn,A. train
+avqa-probe-xl-r3-g0-009,mismatched,avqa-probe-xl-r3-g0-010,B,B,True,False,B. Car horn,B. Car horn
+avqa-probe-xl-r3-g0-010,correct,,D,D,True,False,D. chicken,D. chicken
+avqa-probe-xl-r3-g0-010,scene_audio_muted,,D,D,True,False,D. chicken,D. chicken
+avqa-probe-xl-r3-g0-010,padding,,D,D,True,False,D. chicken,D. chicken
+avqa-probe-xl-r3-g0-010,mismatched,avqa-probe-xl-r3-g0-011,D,D,True,False,D. chicken,D. chicken
+avqa-probe-xl-r3-g0-011,correct,,C,C,True,False,C. The train passed by,C. The train passed by
+avqa-probe-xl-r3-g0-011,scene_audio_muted,,C,C,True,False,C. The train passed by,C. The train passed by
+avqa-probe-xl-r3-g0-011,padding,,C,C,True,False,C. The train passed by,C. The train passed by
+avqa-probe-xl-r3-g0-011,mismatched,avqa-probe-xl-r3-g0-012,C,C,True,False,C. The train passed by,C. The train passed by
+avqa-probe-xl-r3-g0-012,correct,,D,D,True,False,D. train,D. train
+avqa-probe-xl-r3-g0-012,scene_audio_muted,,D,D,True,False,D. train,D. train
+avqa-probe-xl-r3-g0-012,padding,,D,D,True,False,D. train,D. train
+avqa-probe-xl-r3-g0-012,mismatched,avqa-probe-xl-r3-g0-013,D,D,True,False,D. train,D. train
+avqa-probe-xl-r3-g0-013,correct,,D,A,False,False,D. frog,A. chicken
+avqa-probe-xl-r3-g0-013,scene_audio_muted,,D,C,False,False,D. frog,C. dog
+avqa-probe-xl-r3-g0-013,padding,,D,A,False,False,D. frog,A. chicken
+avqa-probe-xl-r3-g0-013,mismatched,avqa-probe-xl-r3-g0-014,D,C,False,False,D. frog,C. D. frog
+avqa-probe-xl-r3-g0-014,correct,,B,B,True,False,B. The wolf barked,B. The wolf barked
+avqa-probe-xl-r3-g0-014,scene_audio_muted,,B,B,True,False,B. The wolf barked,B. The wolf barked
+avqa-probe-xl-r3-g0-014,padding,,B,B,True,False,B. The wolf barked,B. The wolf barked
+avqa-probe-xl-r3-g0-014,mismatched,avqa-probe-xl-r3-g0-015,B,C,False,False,B. The wolf barked,C. dog's bark
+avqa-probe-xl-r3-g0-015,correct,,A,A,True,False,A. bird,A. bird
+avqa-probe-xl-r3-g0-015,scene_audio_muted,,A,A,True,False,A. bird,A. bird
+avqa-probe-xl-r3-g0-015,padding,,A,A,True,False,A. bird,A. bird
+avqa-probe-xl-r3-g0-015,mismatched,avqa-probe-xl-r3-g0-016,A,A,True,False,A. bird,A. bird
+avqa-probe-xl-r3-g0-016,correct,,D,D,True,False,D. sheep,D. sheep
+avqa-probe-xl-r3-g0-016,scene_audio_muted,,D,D,True,False,D. sheep,D. sheep
+avqa-probe-xl-r3-g0-016,padding,,D,D,True,False,D. sheep,D. sheep
+avqa-probe-xl-r3-g0-016,mismatched,avqa-probe-xl-r3-g0-017,D,D,True,False,D. sheep,D. sheep
+avqa-probe-xl-r3-g0-017,correct,,D,D,True,False,D. cattle,D. cattle
+avqa-probe-xl-r3-g0-017,scene_audio_muted,,D,D,True,False,D. cattle,D. cattle
+avqa-probe-xl-r3-g0-017,padding,,D,D,True,False,D. cattle,D. cattle
+avqa-probe-xl-r3-g0-017,mismatched,avqa-probe-xl-r3-g0-018,D,D,True,False,D. cattle,D. cattle
+avqa-probe-xl-r3-g0-018,correct,,A,A,True,False,A. Pour the water,A. Pour the water
+avqa-probe-xl-r3-g0-018,scene_audio_muted,,A,A,True,False,A. Pour the water,A. Pour the water
+avqa-probe-xl-r3-g0-018,padding,,A,B,False,False,A. Pour the water,B. waterfall
+avqa-probe-xl-r3-g0-018,mismatched,avqa-probe-xl-r3-g0-019,A,A,True,False,A. Pour the water,A. Pour the water
+avqa-probe-xl-r3-g0-019,correct,,A,A,True,False,A. The dog barked,A. The dog barked
+avqa-probe-xl-r3-g0-019,scene_audio_muted,,A,A,True,False,A. The dog barked,A. The dog barked
+avqa-probe-xl-r3-g0-019,padding,,A,A,True,False,A. The dog barked,A. The dog barked
+avqa-probe-xl-r3-g0-019,mismatched,avqa-probe-xl-r3-g0-020,A,A,True,False,A. The dog barked,A. The dog barked
+avqa-probe-xl-r3-g0-020,correct,,D,A,False,False,D. seabed,A. Underwater
+avqa-probe-xl-r3-g0-020,scene_audio_muted,,D,A,False,False,D. seabed,A. Underwater
+avqa-probe-xl-r3-g0-020,padding,,D,A,False,False,D. seabed,A. Underwater
+avqa-probe-xl-r3-g0-020,mismatched,avqa-probe-xl-r3-g0-021,D,A,False,False,D. seabed,A. Underwater
+avqa-probe-xl-r3-g0-021,correct,,D,D,True,False,D. duck,D. duck
+avqa-probe-xl-r3-g0-021,scene_audio_muted,,D,D,True,False,D. duck,D. duck
+avqa-probe-xl-r3-g0-021,padding,,D,D,True,False,D. duck,D. duck
+avqa-probe-xl-r3-g0-021,mismatched,avqa-probe-xl-r3-g0-022,D,D,True,False,D. duck,D. duck
+avqa-probe-xl-r3-g0-022,correct,,D,D,True,False,D. cat,D. cat
+avqa-probe-xl-r3-g0-022,scene_audio_muted,,D,D,True,False,D. cat,D. cat
+avqa-probe-xl-r3-g0-022,padding,,D,D,True,False,D. cat,D. cat
+avqa-probe-xl-r3-g0-022,mismatched,avqa-probe-xl-r3-g0-023,D,D,True,False,D. cat,D. cat
+avqa-probe-xl-r3-g0-023,correct,,D,D,True,False,D. red,D. red
+avqa-probe-xl-r3-g0-023,scene_audio_muted,,D,D,True,False,D. red,D. red
+avqa-probe-xl-r3-g0-023,padding,,D,D,True,False,D. red,D. red
+avqa-probe-xl-r3-g0-023,mismatched,avqa-probe-xl-r3-g0-024,D,A,False,False,D. red,A. white
+avqa-probe-xl-r3-g0-024,correct,,B,B,True,False,B. bird,B. bird
+avqa-probe-xl-r3-g0-024,scene_audio_muted,,B,B,True,False,B. bird,B. bird
+avqa-probe-xl-r3-g0-024,padding,,B,B,True,False,B. bird,B. bird
+avqa-probe-xl-r3-g0-024,mismatched,avqa-probe-xl-r3-g0-025,B,C,False,False,B. bird,C. honeybee
+avqa-probe-xl-r3-g0-025,correct,,B,B,True,False,B. honeybee,B. honeybee
+avqa-probe-xl-r3-g0-025,scene_audio_muted,,B,B,True,False,B. honeybee,B. honeybee
+avqa-probe-xl-r3-g0-025,padding,,B,B,True,False,B. honeybee,B. honeybee
+avqa-probe-xl-r3-g0-025,mismatched,avqa-probe-xl-r3-g0-026,B,A,False,False,B. honeybee,A. Plaining
+avqa-probe-xl-r3-g0-026,correct,,B,B,True,False,B. donkey,B. donkey
+avqa-probe-xl-r3-g0-026,scene_audio_muted,,B,B,True,False,B. donkey,B. donkey
+avqa-probe-xl-r3-g0-026,padding,,B,B,True,False,B. donkey,B. donkey
+avqa-probe-xl-r3-g0-026,mismatched,avqa-probe-xl-r3-g0-027,B,B,True,False,B. donkey,B. donkey
+avqa-probe-xl-r3-g0-027,correct,,B,B,True,False,B. riding,B. riding
+avqa-probe-xl-r3-g0-027,scene_audio_muted,,B,B,True,False,B. riding,B. riding
+avqa-probe-xl-r3-g0-027,padding,,B,B,True,False,B. riding,B. riding
+avqa-probe-xl-r3-g0-027,mismatched,avqa-probe-xl-r3-g0-028,B,B,True,False,B. riding,B. riding
+avqa-probe-xl-r3-g0-028,correct,,C,C,True,False,C. On the road,C. On the road
+avqa-probe-xl-r3-g0-028,scene_audio_muted,,C,C,True,False,C. On the road,C. On the road
+avqa-probe-xl-r3-g0-028,padding,,C,C,True,False,C. On the road,C. On the road
+avqa-probe-xl-r3-g0-028,mismatched,avqa-probe-xl-r3-g0-029,C,C,True,False,C. On the road,C. On the road
+avqa-probe-xl-r3-g0-029,correct,,A,A,True,False,A. Wind chime,A. Wind chime
+avqa-probe-xl-r3-g0-029,scene_audio_muted,,A,A,True,False,A. Wind chime,A. Wind chime
+avqa-probe-xl-r3-g0-029,padding,,A,A,True,False,A. Wind chime,A. Wind chime
+avqa-probe-xl-r3-g0-029,mismatched,avqa-probe-xl-r3-g0-030,A,C,False,False,A. Wind chime,C. sound of wind
+avqa-probe-xl-r3-g0-030,correct,,D,D,True,False,D. train,D. train
+avqa-probe-xl-r3-g0-030,scene_audio_muted,,D,D,True,False,D. train,D. train
+avqa-probe-xl-r3-g0-030,padding,,D,D,True,False,D. train,D. train
+avqa-probe-xl-r3-g0-030,mismatched,avqa-probe-xl-r3-g0-031,D,C,False,False,D. train,C. Car whistle
+avqa-probe-xl-r3-g0-031,correct,,C,C,True,False,C. lawn mower,C. lawn mower
+avqa-probe-xl-r3-g0-031,scene_audio_muted,,C,C,True,False,C. lawn mower,C. lawn mower
+avqa-probe-xl-r3-g0-031,padding,,C,C,True,False,C. lawn mower,C. lawn mower
+avqa-probe-xl-r3-g0-031,mismatched,avqa-probe-xl-r0-g0-000,C,C,True,False,C. lawn mower,C. lawn mower
