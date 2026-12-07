@@ -5,10 +5,13 @@ The score is its prediction for the answer's first text token, which is the choi
 Nothing from that tick onward is given to the model: the sequence ends there and the
 assistant's own audio lane is silent, as in a new session before the assistant has spoken.
 
-This differs from free-running generation in one way: the INTERRUPT and RESPONSE control
-tokens before the answer are the reference ones, not the model's own. It is about a hundred
-times faster, so thousands of clips and several input conditions are affordable. Compare it
-with free-running results on the same clips before relying on it.
+This differs from free-running generation in one way: the text tokens before the answer are
+the reference ones, not the model's own. A free-running model that starts to respond before
+the question ends gives a wrong answer, so each score also records the first earlier tick at
+which the model would have responded. An answer counts as correct end to end when the letter
+is right and the response starts at the reference tick, not earlier. It is about a hundred
+times faster than generation, so thousands of clips and several input conditions are
+affordable.
 
 Conditions remove or replace inputs: ``padding`` hides the video, ``scene_audio_muted``
 silences the clip's sound but keeps the spoken question, ``neither`` does both, and
@@ -124,6 +127,12 @@ def mcnemar(only_first, only_second):
     return min(1.0, 2 * tail)
 
 
+def end_to_end(row):
+    """Whether free-running generation would start its answer with the right letter."""
+    return (row["top_token_is_reference"] and row["response_predicted"]
+            and row["responds_early_at"] is None)
+
+
 def summarize(rows):
     """Accuracy by source and condition, and paired differences from the correct inputs."""
     cells = defaultdict(dict)
@@ -140,6 +149,14 @@ def summarize(rows):
             correct_any_token=strict, accuracy_any_token=strict / total,
             response_token_predicted=sum(row["response_predicted"] for row in found.values()) / total,
         )
+        if all("responds_early_at" in row for row in found.values()):
+            whole = sum(end_to_end(row) for row in found.values())
+            entry.update(
+                responds_early=sum(row["responds_early_at"] is not None
+                                   for row in found.values()) / total,
+                correct_end_to_end=whole, accuracy_end_to_end=whole / total,
+                interval_95_end_to_end=wilson(whole, total),
+            )
         base = cells.get((source, "correct"))
         if base and condition != "correct":
             shared = sorted(set(base) & set(found))
@@ -261,6 +278,8 @@ def run(args):
                     if logits.shape[:2] != (1, count):
                         raise ValueError(f"Unexpected text logits shape: {tuple(logits.shape)}")
                     final = logits[0, -1].float()
+                    # Ticks before the reference RESPONSE where the model would respond.
+                    early = (logits[0, :-2].argmax(dim=-1) == RESPONSE).nonzero().flatten()
                     scores = {letter: float(final[token]) for token, letter in letters.items()}
                     top = int(final.argmax())
                     record = dict(
@@ -270,6 +289,7 @@ def run(args):
                         top_token=tokenizer.decode([top]),
                         top_token_is_reference=top == reference,
                         response_predicted=int(logits[0, -2].argmax()) == RESPONSE,
+                        responds_early_at=int(early[0]) if len(early) else None,
                         ticks=count, checkpoint=step,
                     )
                     if condition == "mismatched":

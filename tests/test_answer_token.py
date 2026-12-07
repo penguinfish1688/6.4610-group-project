@@ -85,15 +85,18 @@ def test_conditions_remove_only_the_named_input():
 
 
 def test_summary_counts_and_paired_test():
-    def row(identity, condition, choice, reference="A"):
+    def row(identity, condition, choice, reference="A", early=None):
         return dict(id=identity, source="avqa_test", condition=condition, choice=choice,
                     reference=reference, top_token_is_reference=choice == reference,
-                    response_predicted=True)
+                    response_predicted=True, responds_early_at=early)
 
-    rows = [row(f"e{i}", "correct", "A") for i in range(10)]
+    # Two episodes respond before the question ends, so their right letter does not count.
+    rows = [row(f"e{i}", "correct", "A", early=100 if i < 2 else None) for i in range(10)]
     rows += [row(f"e{i}", "padding", "A" if i < 4 else "B") for i in range(10)]
     summary = summarize(rows)["avqa_test"]
     assert summary["correct"]["accuracy"] == 1.0 and summary["padding"]["correct"] == 4
+    assert summary["correct"]["correct_end_to_end"] == 8
+    assert summary["correct"]["responds_early"] == pytest.approx(0.2)
     paired = summary["padding"]["against_correct_inputs"]
     assert paired["right_only_with_correct_inputs"] == 6
     assert paired["right_only_with_this_condition"] == 0
