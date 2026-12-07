@@ -1,0 +1,76 @@
+# Additions to RESULTS.md from the official-test evaluation
+
+Text ready to paste into RESULTS.md. Method and commands: [test-evaluation.md](test-evaluation.md).
+Rows marked *pending* are queued on ORCD.
+
+## 1. New section after "AVQA accuracy on the same 128 clips"
+
+Replaces the sentence "Official-test accuracy and the accuracy of the spoken answers remain
+unmeasured."
+
+### AVQA official test questions
+
+The test set has **2,947 official AVQA test questions** from clips whose source videos
+neither D2-Omni run trained on. Each question is a new session: the clip plays, then the
+question and its four options are spoken in the official order. Scoring uses one forward
+pass per question up to the tick where the answer starts, and reads the model's choice
+letter there. Nothing from the answer is given to the model. An answer counts only when
+the model also waits for the question: a response that starts before the question ends is
+wrong. On the 128 development clips this score matched free-running generation on 125
+clips for mix-v2 (116 against 119 correct) and on 121 for step 9,000 (93 against 100).
+Intervals are 95% Wilson intervals.
+[Test set and scorer](docs/test-evaluation.md)
+
+| Scene evidence available to the model | D2-Omni step 9,000 | D2-Omni mix-v2 step 3,000 |
+|---|---:|---:|
+| Scene audio and correct video | 64.2% (62.4–65.9) | *pending* |
+| Correct video, scene audio muted | 64.8% (63.1–66.5) | *pending* |
+| Scene audio, no video | 52.2% (50.3–54.0) | *pending* |
+| Neither scene audio nor video | 30.9% (29.3–32.6) | *pending* |
+| Scene audio and another clip's video | 39.4% (37.7–41.2) | *pending* |
+
+**Step 9,000 often answers before the question.** It started to respond right after the
+clip ended, before the question, on **27.3%** of test questions (22 of 128 development
+clips; mix-v2 did so on 2 of 128). Scored on the choice letter alone, with timing
+ignored, it was right on 88.6% of questions with correct inputs, 71.7% without video and
+40.7% with neither scene input. The early responses are consistent with the turn-timing
+failures in the transfer experiments below.
+
+**Video matters on the test set too.** For step 9,000, removing the video lost 597 answers
+and gained 100 on the same questions (exact McNemar test, p < 10⁻⁸⁰, choice letters).
+Muting the scene audio lost 118 and gained 47 (p < 10⁻⁷).
+
+## 2. Sound–video matching (add to "Audiovisual transfer beyond AVQA")
+
+mix-v2 trained on sound–video matching: a clip plays with its own sound or another clip's,
+and the model says whether they belong together. On 200 held-out development episodes
+(half swapped):
+
+| mix-v2 step 3,000 | Accuracy |
+|---|---:|
+| Sound and video | **76.5%** (70.2–81.8) |
+| Video hidden | 49.0% |
+| Scene audio muted | 49.5% |
+| Neither | 47.5% |
+
+Accuracy falls to chance when either input is removed, so the model compares the two
+streams. Step 9,000, which never trained on the task, is at chance on the test version
+(49.9% of 1,472 episodes), in line with the AVHBench pilot. mix-v2 on the 2,943 test
+episodes is *pending*.
+
+## 3. Independent rerun of the 128-clip mix-v2 evaluation
+
+A second run of free-running generation on the same 128 clips, on L40S GPUs with the
+original runner (`scripts/evaluation/run.py`), gave **119, 114, 106 and 95** correct for
+full input, scene audio muted, no video and mismatched video. The H100 run in the table
+gave 119, 114, 103 and 95. Only the no-video condition differs, by three answers.
+
+Paired comparisons from this rerun (exact McNemar test):
+
+| Comparison on the same 128 clips | Right only with the first | Right only with the second | p |
+|---|---:|---:|---:|
+| mix-v2 against step 9,000, full input | 20 | 1 | < 0.001 |
+| mix-v2 full input against no video | 15 | 2 | 0.002 |
+| mix-v2 full input against scene audio muted | 5 | 0 | 0.06 |
+| mix-v2 full input against mismatched video | 28 | 4 | < 0.001 |
+| mix-v2 no video against original D2 | 12 | 5 | 0.14 |
