@@ -172,7 +172,13 @@ def load_model(bundle, variant, device):
         if parameter.requires_grad:
             parameter.data = parameter.data.float()
     quantize(model, cfg, device, training=False)
-    step = (restore_inference_checkpoint(model, cfg["output"])["step"]
+    # Inference's expert kernel copies one expert's weights per token, which only fits a
+    # single streaming tick. Whole episodes need the grouped kernel that training uses.
+    from model import int8_runtime
+
+    int8_runtime.kernels._frozen_int8_grouped_linear = (
+        int8_runtime._REFERENCE_FROZEN_INT8_GROUPED_LINEAR)
+    step =(restore_inference_checkpoint(model, cfg["output"])["step"]
             if variant == "finetuned" else "base-d2")
     model.to(device=device).eval().requires_grad_(False)
     return model, cfg, step
