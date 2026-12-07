@@ -13,7 +13,20 @@ At each probe, the trainer evaluated the first two 90-second chunks of each of t
 | av_match | 108 | 4 | 1.81356 → 0.00015 | 0.06059 → 0.06059 |
 | **All sources** | 288 | 12 | 1.82882 → 0.16406 | 0.30668 → 0.30679 |
 
-The 128-clip AVQA accuracy evaluation is pending. Step 9,000 scored 100/128 with correct audio and video and 106/128 with muted scene sound. Whether mix-v2 beats 106/128 or its own muted-sound and no-video scores remains open.
+## AVQA development accuracy
+
+With original audio and video, mix-v2 answered **119/128** correctly. This is above the previous best of 106/128, above its muted-scene score, and above its no-video score.
+
+| Condition | Mix-v2 correct | Mix-v2 accuracy | Step 9,000 correct |
+| --- | ---: | ---: | ---: |
+| Original audio and video | 119/128 | 92.97% | 100/128 |
+| Muted scene audio | 114/128 | 89.06% | 106/128 |
+| No video | 103/128 | 80.47% | 87/128 |
+| Mismatched video | 95/128 | 74.22% | 70/128 |
+
+All four conditions use the same 128 development clips. Accuracy scores the generated text choice against the reference. The muted-scene condition preserves the spoken question. [Per-clip predictions](avqa128-cases.csv) · [Step-9,000 evaluation](../../../evaluation/results/probe128-2026-11-07/README.md)
+
+Streaming on one H100 took 4.19 hours for 5.64 hours of clip timelines (RTF 0.743). This excludes model loading, graph capture and report writing. The evaluator used D2’s four-token audiovisual CUDA graph, cached BF16 experts and graphed audio. For reproduction, apply the [runtime patch](h100-avqa-graphs.patch) to commit `a5c2984` with `git apply`, then add `--cache-experts --cuda-graphs --graph-audio-startup` to the evaluation command below. The step-9,000 scores above were recorded with the earlier evaluator. The input conditions and choice-scoring rule are shared across both runs.
 
 ## Run details
 
