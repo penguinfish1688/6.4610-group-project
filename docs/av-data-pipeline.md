@@ -185,6 +185,6 @@ length of the clip being shown.
   features sit at the absolute floor (-1.5); later in a conversation they sit at the running
   floor, like any pause. A fresh evaluation session sees the first kind.
 - **Evaluation set.** Probe episodes come from the official training file. The mirror also
-  holds 2,950 official test clips; an official-test evaluation set is a separate step.
+  holds 2,950 official test clips; see [test-evaluation.md](test-evaluation.md) for the test set built from them.
 - **Speaker ID.** The released tensors carry `speaker_ids`; this builder omits it, as the
   audio-only builder does, so the model's default speaker is used.
