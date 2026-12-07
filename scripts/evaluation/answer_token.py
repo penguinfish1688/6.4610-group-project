@@ -225,7 +225,7 @@ def run(args):
     set_causal_path(model, True)
     print(json.dumps(dict(event="model_ready", checkpoint=step, files=len(files),
                           conditions=args.conditions)), flush=True)
-    donor = None
+    donor = donor_id = None
     scored = 0
     with answers.open("a") as stream:
         for row in files:
@@ -272,12 +272,14 @@ def run(args):
                         response_predicted=int(logits[0, -2].argmax()) == RESPONSE,
                         ticks=count, checkpoint=step,
                     )
+                    if condition == "mismatched":
+                        record["video_from"] = donor_id
                     stream.write(json.dumps(record) + "\n")
                     stream.flush()
                     scored += 1
                     if scored % 200 == 0:
                         print(json.dumps(dict(event="progress", scored=scored)), flush=True)
-                donor = batch
+                donor, donor_id = batch, identity
     if not args.shard:
         write_summary(args.output)
 
