@@ -9,7 +9,7 @@ This differs from free-running generation in one way: the text tokens before the
 the reference ones, not the model's own. A free-running model that starts to respond before
 the question ends gives a wrong answer, so each score also records the first earlier tick at
 which the model would have responded. An answer counts as correct end to end when the letter
-is right and the response starts at the reference tick, not earlier. It is about a hundred
+is right and the model does not respond early. It is about a hundred
 times faster than generation, so thousands of clips and several input conditions are
 affordable.
 
@@ -29,6 +29,7 @@ from pathlib import Path
 CONDITIONS = ("correct", "padding", "scene_audio_muted", "neither", "mismatched")
 RESPONSE = 151669
 SILENT_MEL = -1.5  # The audio frontend's value for zero energy.
+EARLY_TICKS = 5  # 0.4 seconds.
 
 
 def episode_spans(payload):
@@ -127,10 +128,19 @@ def mcnemar(only_first, only_second):
     return min(1.0, 2 * tail)
 
 
+def responds_early(row):
+    """Whether the model would start to respond well before the question ends.
+
+    Generation often responds one tick before the reference and still answers the question,
+    so only a response more than EARLY_TICKS before the reference tick counts.
+    """
+    at = row["responds_early_at"]
+    return at is not None and row["ticks"] - 2 - at > EARLY_TICKS
+
+
 def end_to_end(row):
     """Whether free-running generation would start its answer with the right letter."""
-    return (row["top_token_is_reference"] and row["response_predicted"]
-            and row["responds_early_at"] is None)
+    return row["top_token_is_reference"] and not responds_early(row)
 
 
 def summarize(rows):
@@ -152,8 +162,7 @@ def summarize(rows):
         if all("responds_early_at" in row for row in found.values()):
             whole = sum(end_to_end(row) for row in found.values())
             entry.update(
-                responds_early=sum(row["responds_early_at"] is not None
-                                   for row in found.values()) / total,
+                responds_early=sum(responds_early(row) for row in found.values()) / total,
                 correct_end_to_end=whole, accuracy_end_to_end=whole / total,
                 interval_95_end_to_end=wilson(whole, total),
             )

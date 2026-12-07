@@ -88,10 +88,12 @@ def test_summary_counts_and_paired_test():
     def row(identity, condition, choice, reference="A", early=None):
         return dict(id=identity, source="avqa_test", condition=condition, choice=choice,
                     reference=reference, top_token_is_reference=choice == reference,
-                    response_predicted=True, responds_early_at=early)
+                    response_predicted=True, responds_early_at=early, ticks=300)
 
     # Two episodes respond before the question ends, so their right letter does not count.
-    rows = [row(f"e{i}", "correct", "A", early=100 if i < 2 else None) for i in range(10)]
+    # A third responds one tick before the reference RESPONSE (tick 298), which is harmless.
+    rows = [row(f"e{i}", "correct", "A", early=[100, 100, 297][i] if i < 3 else None)
+            for i in range(10)]
     rows += [row(f"e{i}", "padding", "A" if i < 4 else "B") for i in range(10)]
     summary = summarize(rows)["avqa_test"]
     assert summary["correct"]["accuracy"] == 1.0 and summary["padding"]["correct"] == 4
