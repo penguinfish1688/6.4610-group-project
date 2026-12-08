@@ -8,7 +8,7 @@ Details: [results-additions.md](results-additions.md) (text ready for RESULTS.md
 
 ## AVQA test questions
 
-None of the clips come from videos either run trained on. Each cell gives two accuracies:
+None of the clips come from videos either run trained on. The table gives two accuracies for each model:
 
 - **Letter:** the model picks the right choice letter; timing is ignored.
 - **With timing:** the letter is right and the model waited for the question.
@@ -23,7 +23,7 @@ None of the clips come from videos either run trained on. Each cell gives two ac
 
 The two step 3,000 columns are equal because it responded before the question once in
 2,514 questions. Step 9,000 did so on 24% to 28% of questions in every condition. The 95%
-intervals are about ±1 point for the first three rows and ±2 points for the last two.
+intervals are between ±1 and ±2 points.
 
 Original D2 has no video input, so it has two conditions:
 
