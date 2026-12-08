@@ -1,7 +1,7 @@
 # Additions to RESULTS.md from the official-test evaluation
 
 Text ready to paste into RESULTS.md. Method and commands: [test-evaluation.md](test-evaluation.md).
-Rows marked *pending* are queued on ORCD.
+The mix-v2 test columns are partial (stated under each table); the remaining shards are queued on ORCD.
 
 ## 1. New section after "AVQA accuracy on the same 128 clips"
 
@@ -21,19 +21,37 @@ clips for mix-v2 (116 against 119 correct) and on 121 for step 9,000 (93 against
 Intervals are 95% Wilson intervals.
 [Test set and scorer](docs/test-evaluation.md)
 
-| Scene evidence available to the model | D2-Omni step 9,000 (2,947 questions) | D2-Omni mix-v2 step 3,000 (first 490 questions) |
-|---|---:|---:|
-| Scene audio and correct video | 64.2% (62.4–65.9) | **90.0%** (87.0–92.4) |
-| Correct video, scene audio muted | 64.8% (63.1–66.5) | 86.1% (82.7–88.9) |
-| Scene audio, no video | 52.2% (50.3–54.0) | 76.3% (72.3–79.8) |
-| Neither scene audio nor video | 30.9% (29.3–32.6) | 44.6% (40.2–49.0) |
-| Scene audio and another clip's video | 39.4% (37.7–41.2) | 59.1% (54.6–63.3) |
+| Scene evidence available to the model | Original D2 (no video input) | D2-Omni step 9,000 | D2-Omni mix-v2 step 3,000 |
+|---|---:|---:|---:|
+| Scene audio and correct video | – | 64.2% (62.4–65.9) | **91.2%** (90.0–92.3) |
+| Correct video, scene audio muted | – | 64.8% (63.1–66.5) | 88.9% (87.6–90.1) |
+| Scene audio, no video | 54.6% (52.8–56.4) | 52.2% (50.3–54.0) | 76.2% (74.5–77.9) |
+| Neither scene audio nor video | 36.0% (34.3–37.7) | 30.9% (29.3–32.6) | 44.4% (42.4–46.3) |
+| Scene audio and another clip's video | – | 39.4% (37.7–41.2) | 63.2% (61.3–65.1) |
+| Responds before the question (full input) | 28.7% | 27.3% | 0.0% (1 question) |
+| Choice letter with timing ignored, full input | 76.9% | 88.6% | 91.2% |
 
-The mix-v2 column is partial: 490 of the 2,947 questions, an even sample (every 16th
-question, three of 16 shards). The rest are queued on ORCD. On these 490, mix-v2 answered
-before the question once. Removing the video lost 86 answers and gained 18 (exact McNemar
-test, p < 10⁻¹¹); muting the scene audio lost 24 and gained 4 (p < 0.001); another clip's
-video lost 169 and gained 18.
+Original D2 and step 9,000 are scored on all 2,947 questions. The mix-v2 column covers
+2,514 of them (85%), an even sample (13 of every 16 questions); the rest are queued on
+ORCD. For original D2, "full input" means scene audio only.
+
+**mix-v2 uses both streams.** On the same questions (exact McNemar tests):
+
+| Comparison | Right only with the first | Right only with the second | p |
+|---|---:|---:|---:|
+| mix-v2 full input against mix-v2 without video | 443 | 66 | < 10⁻⁶⁰ |
+| mix-v2 full input against mix-v2 with scene audio muted | 93 | 34 | < 10⁻⁶ |
+| mix-v2 full input against mix-v2 with another clip's video | 769 | 66 | < 10⁻¹⁰⁰ |
+| mix-v2 full input against original D2 (choice letter) | 445 | 82 | < 10⁻⁶⁰ |
+| mix-v2 without video against original D2 (choice letter) | 179 | 193 | 0.50 |
+| mix-v2 full input against step 9,000 (choice letter) | 147 | 73 | < 10⁻⁶ |
+
+Without video, mix-v2 picks the same share of right letters as original D2 (76.2% against
+76.8%), so the gain over the audio-only model comes from the video, and training on video
+did not cost audio-only accuracy. The comparisons with original D2 use the choice letter
+because original D2 responds before the question on 28.7% of questions; on the 128
+development clips its free-running accuracy (77%) lies between its choice-letter score
+(85%) and its score with timing (66%), so neither score alone stands in for it.
 
 **Step 9,000 often answers before the question.** It started to respond right after the
 clip ended, before the question, on **27.3%** of test questions (22 of 128 development
@@ -60,9 +78,18 @@ and the model says whether they belong together. On 200 held-out development epi
 | Neither | 47.5% |
 
 Accuracy falls to chance when either input is removed, so the model compares the two
-streams. Step 9,000, which never trained on the task, is at chance on the test version
-(49.9% of 1,472 episodes), in line with the AVHBench pilot. mix-v2 on the 2,943 test
-episodes is *pending*.
+streams. The held-out test version (2,943 episodes from the official test clips) agrees:
+
+| Sound–video matching, test episodes | Original D2 | Step 9,000 | mix-v2 step 3,000 |
+|---|---:|---:|---:|
+| Sound and video | – | 49.9% | **75.5%** (73.6–77.3) |
+| Scene audio muted | – | 50.0% | 51.3% |
+| Video hidden | 49.6% | 49.9% | 50.1% |
+| Neither | 49.4% | 49.9% | 49.4% |
+
+These are choice-letter scores. Original D2 and step 9,000 cover all 2,943 episodes;
+mix-v2 covers 2,004 (68%, an even sample), with the rest queued. Step 9,000, which never
+trained on the task, is at chance, in line with the AVHBench pilot.
 
 ## 3. Independent rerun of the 128-clip mix-v2 evaluation
 
