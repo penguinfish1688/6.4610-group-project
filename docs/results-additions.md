@@ -28,7 +28,7 @@ Intervals are 95% Wilson intervals.
 | Scene audio, no video | 54.6% (52.8–56.4) | 52.2% (50.3–54.0) | 76.2% (74.5–77.9) |
 | Neither scene audio nor video | 36.0% (34.3–37.7) | 30.9% (29.3–32.6) | 44.4% (42.4–46.3) |
 | Scene audio and another clip's video | – | 39.4% (37.7–41.2) | 63.2% (61.3–65.1) |
-| Responds before the question (full input) | 28.7% | 27.3% | 0.0% (1 question) |
+| Responds before the question ends (full input) | 28.7% | 27.3% | 0.0% (1 question) |
 | Choice letter with timing ignored, full input | 76.9% | 88.6% | 91.2% |
 
 Original D2 and step 9,000 are scored on all 2,947 questions. The mix-v2 column covers
@@ -49,12 +49,13 @@ ORCD. For original D2, "full input" means scene audio only.
 Without video, mix-v2 picks the same share of right letters as original D2 (76.2% against
 76.8%), so the gain over the audio-only model comes from the video, and training on video
 did not cost audio-only accuracy. The comparisons with original D2 use the choice letter
-because original D2 responds before the question on 28.7% of questions; on the 128
+because original D2 responds before the question ends on 28.7% of questions; on the 128
 development clips its free-running accuracy (77%) lies between its choice-letter score
 (85%) and its score with timing (66%), so neither score alone stands in for it.
 
-**Step 9,000 often answers before the question.** It started to respond right after the
-clip ended, before the question, on **27.3%** of test questions (22 of 128 development
+**Step 9,000 often answers before the question ends.** It started to respond about 2
+seconds into the spoken question, before the options (the question takes about 15
+seconds), on **27.3%** of test questions (22 of 128 development
 clips; mix-v2 did so on 2 of 128). Scored on the choice letter alone, with timing
 ignored, it was right on 88.6% of questions with correct inputs, 71.7% without video and
 40.7% with neither scene input. The early responses are consistent with the turn-timing

@@ -42,8 +42,9 @@ scores an episode with one forward pass instead (about 0.7 seconds):
   answer is given to the model.
 - **Letter accuracy:** the most likely choice letter at that tick is the reference letter.
 - **Early response:** the model would start to respond more than 0.4 seconds before the
-  reference tick, in practice right after the clip ends and before the question. Free-running
-  generation then gives an answer to a question it has not heard.
+  reference tick, in practice about 2 seconds into the spoken question, before the options
+  (the question starts when the clip ends and takes about 15 seconds). Free-running
+  generation then gives an answer before it has heard the options.
 - **End-to-end accuracy:** the letter is right and the model does not respond early.
 
 Conditions: `correct`, `padding` (video hidden), `scene_audio_muted` (the clip's sound

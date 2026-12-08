@@ -11,7 +11,8 @@ Details: [results-additions.md](results-additions.md) (text ready for RESULTS.md
 None of the clips come from videos either run trained on. The table gives two accuracies for each model:
 
 - **Letter:** the model picks the right choice letter; timing is ignored.
-- **With timing:** the letter is right and the model waited for the question.
+- **With timing:** the letter is right and the model waited until the question and its
+  options had been spoken.
 
 | Scene evidence | Step 9,000: letter | Step 9,000: with timing | Step 3,000: letter | Step 3,000: with timing |
 |---|---:|---:|---:|---:|
@@ -21,7 +22,7 @@ None of the clips come from videos either run trained on. The table gives two ac
 | Neither | 40.7% | 30.9% | 44.4% | 44.4% |
 | Scene audio and another clip's video | 53.3% | 39.4% | 63.2% | 63.2% |
 
-The two step 3,000 columns are equal because it responded before the question once in
+The two step 3,000 columns are equal because it responded before the question ended once in
 2,514 questions. Step 9,000 did so on 24% to 28% of questions in every condition. The 95%
 intervals are between ±1 and ±2 points.
 
@@ -32,7 +33,12 @@ Original D2 has no video input, so it has two conditions:
 | Scene audio | 76.9% | 54.6% |
 | Neither | 47.0% | 36.0% |
 
-It responded before the question on 28.7% of questions with scene audio.
+It responded before the question ended on 28.7% of questions with scene audio. It never
+trained on this layout (a 10-second clip, then a 15-second spoken question with four
+options) and usually starts to talk about 2 seconds into the question. The score with
+timing is too strict for it: on the 128 development clips the scorer marked 26 as early,
+and free-running generation still answered 15 of those correctly. Its free-running
+accuracy there was 77%, between the two scores (85% and 66%).
 
 For reference, the published Qwen3-Omni accuracy on this test set is 89.62%.
 
@@ -57,8 +63,14 @@ Chance is 50%.
   reaches 91.2%.
 - **It compares sound and picture.** Matching is 75.5% with both inputs and at chance
   with either removed.
-- **Step 3,000 waits for the question.** Step 9,000 and original D2 start to respond
-  before the question on more than a quarter of the questions; step 3,000 did so once.
+- **Step 3,000 waits for the whole question.** Step 9,000 and original D2 start to respond
+  about 2 seconds into the spoken question, before the options, on more than a quarter of
+  the questions; step 3,000 did so once.
+- **"Neither" is above 25% because the question and options are still spoken.** The
+  correct letters are evenly spread (24% to 26% each), so this is not a letter habit: some
+  questions can be guessed from their wording. With neither input, all three models pick
+  the same option on 40% of questions (6% if they guessed independently). "Neither" is
+  the baseline to compare against, not 25%.
 
 ## Limits
 
