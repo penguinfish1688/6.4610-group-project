@@ -78,5 +78,9 @@ Chance is 50%.
   development clips the two agreed on 125 clips for step 3,000 and 121 for step 9,000.
 - Comparisons with original D2 use the choice letter only: its score with timing (54.6%)
   understates its free-running accuracy.
+- The test questions are spoken with the same synthetic voice as step 3,000's training data.
+  Step 9,000 trained on the same episode layout with a different voice. On the 128
+  development clips, which use its own voice, it responded early on 17% of clips (27% here)
+  and step 3,000 still won, 119 correct against 100.
 - FDB, Daily-Omni and AVHBench have not been run on step 3,000; the numbers in RESULTS.md
   for those are step 9,000.
