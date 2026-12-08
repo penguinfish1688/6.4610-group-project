@@ -19,7 +19,8 @@
 # interrupted run stopped; submit it again. Settings (all optional):
 #   OUT=data/raw/av-v2          plan, clips and speech, from orcd_download.sh
 #   BUILT=data/processed/av-v2  tensors
-#   MIX=data/processed/mix-v2.json   combined manifest for training
+#   MIX=data/processed/mix-v2.json   combined manifest for training; MIX=none builds only
+#                               the tensors, e.g. for a test set from plan_test
 #   ASSISTANT_VOICE, USER_VOICES, SPEED   Kokoro settings
 #   DEVICE=cuda or cpu          default: cuda when the job has a GPU
 # Stages (first argument): setup, all (default), synthesize, check, build, finish. The
@@ -84,6 +85,10 @@ speech_device() {  # The GPU, if the job has one and the speech environment's Py
 
 finish() {
   if [ ! -f "$BUILT/manifest.json" ]; then build; fi
+  if [ "$MIX" = none ]; then
+    echo "The tensors are ready: $BUILT"
+    return
+  fi
   if [ ! -f "$MIX" ]; then
     # The Talker is frozen, and any GPU type is accepted (the trainer still needs four).
     "$PYTHON" -m scripts.av_dataset.merge --datasets "$RELEASE" "$BUILT" --bundle "$BUNDLE" \

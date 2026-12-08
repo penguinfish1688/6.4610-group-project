@@ -73,8 +73,8 @@ def read_episodes(path, root):
         if row["id"] in identities:
             raise ValueError(f"Duplicate episode id: {row['id']}")
         identities.add(row["id"])
-        if row["split"] not in {"train", "probe"} or not row["groups"]:
-            raise ValueError("Each episode needs a train/probe split and its source videos")
+        if row["split"] not in {"train", "probe", "test"} or not row["groups"]:
+            raise ValueError("Each episode needs a train, probe or test split and its source videos")
         if not isinstance(row["video"], bool) or not (row["video"] or row["scene_audio"]):
             raise ValueError("An episode needs its video, its scene sound, or both")
         for group in row["groups"]:
@@ -190,9 +190,10 @@ def pack_episodes(episodes, minimum_ticks, probe_conversations=4):
 
     Training conversations are filled until they reach the minimum length. Probe episodes are
     divided evenly into exactly four conversations per source, because the trainer measures
-    development loss in blocks of four conversations of the same source.
+    development loss in blocks of four conversations of the same source. A test episode is a
+    file of its own, so its audio features are those of a new session, as in evaluation.
     """
-    groups = []
+    groups = [[row] for row in episodes if row["split"] == "test"]
     for split in ("train", "probe"):
         for source in sorted({row["source"] for row in episodes if row["split"] == split}):
             members = [row for row in episodes if (row["split"], row["source"]) == (split, source)]

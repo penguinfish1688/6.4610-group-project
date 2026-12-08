@@ -218,8 +218,7 @@ def write_plan(episodes, output, settings):
         episodes=dict(Counter(f"{row['split']}/{row['source']}" for row in episodes)),
         training_without_video=sum(not row["video"] for row in training),
         training_without_scene_sound=sum(row["scene_audio"] is None for row in training),
-        swapped_sound=sum(row["source"] == "av_match" and not row["label"]["matched"]
-                          for row in episodes),
+        swapped_sound=sum(row["label"].get("matched") is False for row in episodes),
         answer_letters=dict(Counter(row["assistant_text"][0] for row in episodes)),
         sentences_to_synthesize=len(speech),
         clips=len(clips),
