@@ -8,18 +8,31 @@ Details: [results-additions.md](results-additions.md) (text ready for RESULTS.md
 
 ## AVQA test questions
 
-None of the clips come from videos either run trained on. An answer counts only if the
-model also waits for the question.
+None of the clips come from videos either run trained on. Each cell gives two accuracies:
 
-| Scene evidence | Original D2 (no video) | Step 9,000 | Step 3,000 (mix-v2) |
-|---|---:|---:|---:|
-| Scene audio and correct video | – | 64.2% | **91.2%** (90.0–92.3) |
-| Correct video, scene audio muted | – | 64.8% | 88.9% |
-| Scene audio, no video | 54.6% | 52.2% | 76.2% |
-| Neither | 36.0% | 30.9% | 44.4% |
-| Scene audio and another clip's video | – | 39.4% | 63.2% |
-| Responds before the question | 28.7% | 27.3% | 0.0% |
-| Choice letter, timing ignored | 76.9% | 88.6% | 91.2% |
+- **Letter:** the model picks the right choice letter; timing is ignored.
+- **With timing:** the letter is right and the model waited for the question.
+
+| Scene evidence | Step 9,000: letter | Step 9,000: with timing | Step 3,000: letter | Step 3,000: with timing |
+|---|---:|---:|---:|---:|
+| Scene audio and correct video | 88.6% | 64.2% | **91.2%** | **91.2%** |
+| Correct video, scene audio muted | 86.2% | 64.8% | 88.9% | 88.9% |
+| Scene audio, no video | 71.7% | 52.2% | 76.2% | 76.2% |
+| Neither | 40.7% | 30.9% | 44.4% | 44.4% |
+| Scene audio and another clip's video | 53.3% | 39.4% | 63.2% | 63.2% |
+
+The two step 3,000 columns are equal because it responded before the question once in
+2,514 questions. Step 9,000 did so on 24% to 28% of questions in every condition. The 95%
+intervals are about ±1 point for the first three rows and ±2 points for the last two.
+
+Original D2 has no video input, so it has two conditions:
+
+| Scene evidence | Original D2: letter | Original D2: with timing |
+|---|---:|---:|
+| Scene audio | 76.9% | 54.6% |
+| Neither | 47.0% | 36.0% |
+
+It responded before the question on 28.7% of questions with scene audio.
 
 For reference, the published Qwen3-Omni accuracy on this test set is 89.62%.
 
