@@ -136,14 +136,35 @@ all three models:
 
 ## 5. Comparison with other models
 
-- **Full-duplex models** (Moshi, Freeze-Omni, PersonaPlex, GPT-Realtime, MiniCPM-o 4.5,
-  AdaptDuplex): only on Full-Duplex-Bench, in RESULTS.md, and only for step 9,000 so far.
-  None of them has published AVQA or sound–video matching results, and most take no video
-  input.
-- **Offline audiovisual models**, published AVQA accuracy: Qwen3-Omni 89.62%, Qwen3-Omni
-  Thinking 90.79%, Gemini 3 Flash 89.34%, Qwen2.5-Omni-7B 88.07%, VideoLLaMA2.1-7B-AV
-  85.69%, video-SALMONN-2+ 80.69%
-  ([source, Table 1](https://arxiv.org/html/2605.09906v1)). Step 3,000 scores 91.2% here,
-  but these models see the whole clip and question at once and the source does not state
-  its question count, so this is context, not a ranking.
+- **Full-duplex models on Full-Duplex-Bench** (Moshi, Freeze-Omni, PersonaPlex,
+  GPT-Realtime, MiniCPM-o 4.5, AdaptDuplex): in RESULTS.md, and only for step 9,000 so far.
+- **Full-duplex or streaming models on AVQA:** we found none that report it. The closest
+  published result is DuplexOmni on Daily-Omni in streaming mode, 53.8%
+  ([Table 1](https://arxiv.org/html/2606.09186)).
+- **Published AVQA accuracy from other approaches** (all take the whole clip and a text
+  question at once):
 
+| Model | Kind | AVQA accuracy | Trained on AVQA |
+|---|---|---:|---|
+| **D2-Omni step 3,000 (ours)** | Full-duplex, spoken question | **91.2%** | Yes |
+| Original D2 (ours, audio only, choice letter) | Full-duplex, spoken question | 76.9% | No |
+| SFFL on Qwen3-Omni | Audiovisual LLM | 92.31% | In-domain data |
+| Qwen3-Omni Thinking | Audiovisual LLM | 90.79% | Not stated |
+| PSTP-Net | Task-specific model | 90.2% | Yes |
+| SaSR-Net | Task-specific model | 89.9% | Yes |
+| Qwen3-Omni-30B-A3B-Instruct | Audiovisual LLM | 89.62% | No (zero-shot) |
+| Gemini 3 Flash | Audiovisual LLM | 89.34% | Not stated |
+| HCRN + HAVF (best in the AVQA paper) | Task-specific model | 89.0% | Yes |
+| Qwen2.5-Omni-7B | Audiovisual LLM | 88.07% | No (zero-shot) |
+| VideoLLaMA2.1-7B-AV | Audiovisual LLM | 85.69% | Yes |
+| video-SALMONN-2+ (7B) | Audiovisual LLM | 80.69% | Not stated |
+
+  Sources: audiovisual LLMs from [SFFL, Table 1](https://arxiv.org/html/2605.09906v1);
+  PSTP-Net and the HAVF baseline from
+  [PSTP-Net, Table 4](https://ar5iv.labs.arxiv.org/html/2308.05421); SaSR-Net from
+  [its Table 5](https://aclanthology.org/2024.findings-emnlp.933.pdf). The HAVF number is
+  as reprinted by those two papers. VideoLLaMA2 lists AVQA in its training data.
+- **How far the comparison goes:** our number covers the 2,947 official test questions
+  whose clips we could obtain, not the full test file, and the other papers do not state
+  their question counts. Read the table as "in the same range as offline models", not as
+  a ranking.
