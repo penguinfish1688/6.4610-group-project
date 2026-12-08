@@ -40,8 +40,6 @@ timing is too strict for it: on the 128 development clips the scorer marked 26 a
 and free-running generation still answered 15 of those correctly. Its free-running
 accuracy there was 77%, between the two scores (85% and 66%).
 
-For reference, the published Qwen3-Omni accuracy on this test set is 89.62%.
-
 ## Sound–video matching, test episodes
 
 | Input | Original D2 | Step 9,000 | Step 3,000 (mix-v2) |
@@ -51,6 +49,41 @@ For reference, the published Qwen3-Omni accuracy on this test set is 89.62%.
 | Video hidden | 49.6% | 49.9% | 50.1% |
 
 Chance is 50%.
+
+## Latency
+
+Measured on the 128 development clips with free-running generation, the same runner for
+all three models:
+
+| Model | Reply delay after the question ends (median) | Processing time per 80 ms tick (median) | Real-time factor |
+|---|---:|---:|---:|
+| Original D2 (audio only) | 640 ms | 206 ms | 2.59 |
+| Step 9,000 | 480 ms | 228 ms | 2.87 |
+| Step 3,000 (mix-v2) | 480 ms | 232 ms | 2.94 |
+
+- **Reply delay** is in stream time: from the end of the spoken question to the start of
+  the model's response. It does not include computation. 480 ms is the six-tick delay the
+  training data sets, and step 3,000 hit it on all 128 clips.
+- **Processing time** is from the unoptimized runner (L40S GPUs requested), so it shows the
+  cost of video, about 12% more per tick than original D2, not deployed speed. With the
+  optimized runner on one H100, step 9,000 took a median 54 ms per tick and step 3,000 ran
+  the 128 clips at a real-time factor of 0.74 (RESULTS.md).
+- **Not measured for step 3,000:** reply delay on Full-Duplex-Bench (step 9,000: 342 ms
+  after an ordinary turn, 273 ms after an interruption), per-tick times on the optimized
+  runner, and the delay a live user would see.
+
+## Comparison with other models
+
+- **Full-duplex models** (Moshi, Freeze-Omni, PersonaPlex, GPT-Realtime, MiniCPM-o 4.5,
+  AdaptDuplex): only on Full-Duplex-Bench, in RESULTS.md, and only for step 9,000 so far.
+  None of them has published AVQA or sound–video matching results, and most take no video
+  input.
+- **Offline audiovisual models**, published AVQA accuracy: Qwen3-Omni 89.62%, Qwen3-Omni
+  Thinking 90.79%, Gemini 3 Flash 89.34%, Qwen2.5-Omni-7B 88.07%, VideoLLaMA2.1-7B-AV
+  85.69%, video-SALMONN-2+ 80.69%
+  ([source, Table 1](https://arxiv.org/html/2605.09906v1)). Step 3,000 scores 91.2% here,
+  but these models see the whole clip and question at once and the source does not state
+  its question count, so this is context, not a ranking.
 
 ## What this shows
 
