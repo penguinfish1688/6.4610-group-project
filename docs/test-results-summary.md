@@ -63,7 +63,7 @@ all three models:
 
 - **Reply delay** is in stream time: from the end of the spoken question to the start of
   the model's response. It does not include computation. 480 ms is the six-tick delay the
-  training data sets, and step 3,000 hit it on all 128 clips.
+  training data sets, and step 3,000 matched it on more than 90% of the clips.
 - **Processing time** is from the unoptimized runner (L40S GPUs requested), so it shows the
   cost of video, about 12% more per tick than original D2, not deployed speed. With the
   optimized runner on one H100, step 9,000 took a median 54 ms per tick and step 3,000 ran
