@@ -21,13 +21,19 @@ clips for mix-v2 (116 against 119 correct) and on 121 for step 9,000 (93 against
 Intervals are 95% Wilson intervals.
 [Test set and scorer](docs/test-evaluation.md)
 
-| Scene evidence available to the model | D2-Omni step 9,000 | D2-Omni mix-v2 step 3,000 |
+| Scene evidence available to the model | D2-Omni step 9,000 (2,947 questions) | D2-Omni mix-v2 step 3,000 (first 490 questions) |
 |---|---:|---:|
-| Scene audio and correct video | 64.2% (62.4–65.9) | *pending* |
-| Correct video, scene audio muted | 64.8% (63.1–66.5) | *pending* |
-| Scene audio, no video | 52.2% (50.3–54.0) | *pending* |
-| Neither scene audio nor video | 30.9% (29.3–32.6) | *pending* |
-| Scene audio and another clip's video | 39.4% (37.7–41.2) | *pending* |
+| Scene audio and correct video | 64.2% (62.4–65.9) | **90.0%** (87.0–92.4) |
+| Correct video, scene audio muted | 64.8% (63.1–66.5) | 86.1% (82.7–88.9) |
+| Scene audio, no video | 52.2% (50.3–54.0) | 76.3% (72.3–79.8) |
+| Neither scene audio nor video | 30.9% (29.3–32.6) | 44.6% (40.2–49.0) |
+| Scene audio and another clip's video | 39.4% (37.7–41.2) | 59.1% (54.6–63.3) |
+
+The mix-v2 column is partial: 490 of the 2,947 questions, an even sample (every 16th
+question, three of 16 shards). The rest are queued on ORCD. On these 490, mix-v2 answered
+before the question once. Removing the video lost 86 answers and gained 18 (exact McNemar
+test, p < 10⁻¹¹); muting the scene audio lost 24 and gained 4 (p < 0.001); another clip's
+video lost 169 and gained 18.
 
 **Step 9,000 often answers before the question.** It started to respond right after the
 clip ended, before the question, on **27.3%** of test questions (22 of 128 development
