@@ -3,6 +3,10 @@
 The 128 development clips give accuracy to within about ±7 points. This evaluation uses
 the official AVQA test questions instead: about 2,950 clips, or about ±1.5 points.
 
+Short version of the results: [test-results-summary.md](test-results-summary.md). The test-set
+builder and the scorer named below were added in
+[PR #3](https://github.com/penguinfish1688/6.4610-group-project/pull/3).
+
 ## Test set
 
 `scripts/av_dataset/plan_test.py` plans two kinds of episode from the official test file
@@ -107,7 +111,36 @@ gains none (p = 0.06).
 | Mismatched video | 53.3% (51.5 to 55.1) | 27.5% | 39.4% (37.7 to 41.2) |
 
 Step 9,000 was not trained on sound matching and is at chance on `match_test` (49.9% of
-1,472 episodes scored so far, the same under every condition).
+2,943 episodes, the same under every condition).
+
+### Official test questions, mix-v2 step 3,000 (2,514 of 2,947 questions so far)
+
+| Inputs | Letter accuracy | Early responses | End-to-end accuracy |
+|---|---:|---:|---:|
+| Correct video and sound | 91.2% (90.1 to 92.3) | 0.0% (1 question) | 91.2% (90.0 to 92.3) |
+| Scene sound muted | 88.9% (87.6 to 90.1) | 0.0% | 88.9% (87.6 to 90.1) |
+| Video hidden | 76.2% (74.5 to 77.9) | 0.0% | 76.2% (74.5 to 77.9) |
+| Both removed | 44.4% (42.4 to 46.3) | 0.0% | 44.4% (42.4 to 46.3) |
+| Mismatched video | 63.2% (61.3 to 65.1) | 0.0% | 63.2% (61.3 to 65.1) |
+
+The scored questions are an even sample (13 of every 16); the rest are queued. Against
+correct inputs on the same questions: hiding the video loses 443 answers and gains 66,
+muting the scene sound loses 93 and gains 34, and mismatched video loses 769 and gains 66
+(all p < 10⁻⁶). On `match_test` (2,004 of 2,943 episodes so far) mix-v2 scores 75.5%
+(73.6 to 77.3) with both inputs, 51.3% with the scene sound muted, 50.1% with the video
+hidden and 49.4% with both removed.
+
+### Official test questions, original D2 (2,947 questions, no video input)
+
+| Inputs | Letter accuracy | Early responses | End-to-end accuracy |
+|---|---:|---:|---:|
+| Scene sound | 76.9% (75.3 to 78.3) | 28.7% | 54.6% (52.8 to 56.4) |
+| Scene sound removed | 47.0% (45.2 to 48.8) | 24.8% | 36.0% (34.3 to 37.7) |
+
+Use the letter accuracy for original D2 (see the agreement notes above). On the same
+questions, mix-v2 with the video hidden picks the right letter as often as original D2
+(179 questions right only with mix-v2, 193 only with original D2, p = 0.50). Original D2 is
+at chance on `match_test` (49.6%).
 
 ### mix-v2 on its own probe episodes (development, new format)
 
@@ -121,5 +154,4 @@ No early responses in these episodes.
 
 ### Still running
 
-mix-v2 and original D2 on the official test questions, and the second half of step 9,000
-on `match_test`.
+The last 15% of the mix-v2 test questions and the last third of its `match_test` episodes.
