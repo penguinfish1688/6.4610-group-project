@@ -66,6 +66,10 @@ Chance is 50%.
 - **Step 3,000 waits for the whole question.** Step 9,000 and original D2 start to respond
   about 2 seconds into the spoken question, before the options, on more than a quarter of
   the questions; step 3,000 did so once.
+- **Step 9,000 inherited the early response from original D2.** Of the questions where
+  step 9,000 responds early, 95% are questions where original D2 also does, almost always
+  at the same moment (701 of 770 within 0.25 seconds). Step 9,000's training did not remove
+  the habit; step 3,000's did.
 - **"Neither" is above 25% because the question and options are still spoken.** The
   correct letters are evenly spread (24% to 26% each), so this is not a letter habit: some
   questions can be guessed from their wording. With neither input, all three models pick

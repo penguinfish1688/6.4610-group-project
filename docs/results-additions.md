@@ -59,7 +59,10 @@ seconds), on **27.3%** of test questions (22 of 128 development
 clips; mix-v2 did so on 2 of 128). Scored on the choice letter alone, with timing
 ignored, it was right on 88.6% of questions with correct inputs, 71.7% without video and
 40.7% with neither scene input. The early responses are consistent with the turn-timing
-failures in the transfer experiments below.
+failures in the transfer experiments below. Step 9,000 inherited them from
+original D2: of the questions where step 9,000 responds early without video, 95% are
+questions where original D2 also does, at the same moment in 701 of 770 cases (within
+0.25 seconds).
 
 **Video matters on the test set too.** For step 9,000, removing the video lost 597 answers
 and gained 100 on the same questions (exact McNemar test, p < 10⁻⁸⁰, choice letters).
