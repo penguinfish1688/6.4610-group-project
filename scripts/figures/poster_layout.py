@@ -22,8 +22,8 @@ from PIL import ImageFont
 SLIDE = "poster_a4_grid"  # a new slide after the original poster, which is kept
 REPLACES = "poster_a4_sheets"  # an earlier draft of this slide, deleted first
 IMAGES = ("https://raw.githubusercontent.com/penguinfish1688/6.4610-group-project/"
-          "93c40cb02d513fd6fee7cb49dfc851459ce4e5ff/docs/figures/poster/")
-ASPECT = {"full_duplex": 2.327, "architecture": 2.038, "conditions": 3.907,
+          "6f5edac076777a32bf465475f4b9d1ba9061f235/docs/figures/poster/")
+ASPECT = {"full_duplex": 2.245, "architecture": 2.038, "conditions": 3.907,
           "avqa_results": 1.572, "picture_over_sound": 2.167, "examples": 2.050, "matching_results": 1.717,
           "early_responses": 1.260, "fdb_results": 4.234, "train_vs_heldout": 2.901}
 FONT = "Tinos"
@@ -321,23 +321,22 @@ MID = LEFT + WIDTH / 2  # split point for two-column sheets
 def title(s):
     s.text("Toward a Low-Latency Multimodal Full-Duplex Model", 64, bold=True, colour=RED,
            gap=0.2)
-    s.text("D2-Omni adds streaming video to the D2 full-duplex speech model", 32,
-           italic=True, gap=0.25)
     s.text("Aidan Duncan, Arthur Ferencei, Cheng Kuang Chang, Emma Zheng", 28, gap=0.0)
-    s.text("MIT 6.4610, Fall 2026", 26, colour=GREY, gap=0.45)
+    s.text("MIT 6.4610, Fall 2026", 26, colour=GREY, gap=0.4)
     s.text("Problem: full-duplex speech models can’t see", 40, bold=True, gap=0.25)
     top = s.y
-    figure_bottom = s.image("full_duplex", width=7.2)
+    figure_bottom = s.image("full_duplex", width=9.0)
     text_bottom = s.bullets([
         "A spoken assistant that sees could discuss what is in front of the user, in "
         "real time.",
         "Full-duplex models (Moshi, D2) listen and speak at once, but hear only audio.",
         "Systems that add video (MiniCPM-o 4.5, Realtime-Venus) process it continuously, "
         "adding compute and latency.",
-    ], 26, x=8.1, width=RIGHT - 8.1, y=top - 0.1, space_below=10)
+    ], 24, x=9.85, width=RIGHT - 9.85, y=top - 0.1, space_below=10)
     s.y = max(figure_bottom, text_bottom) + 0.3
-    s.text("**Our approach:** add Qwen3-Omni’s pretrained vision encoder to low-latency D2 "
-           "instead of training a new model, and keep D2’s real-time turn-taking.", 28)
+    s.text("**Our approach, D2-Omni:** add Qwen3-Omni’s pretrained vision encoder to "
+           "low-latency D2 instead of training a new model, and keep D2’s real-time "
+           "turn-taking.", 28)
 
 
 def method(s):
