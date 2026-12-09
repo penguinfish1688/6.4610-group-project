@@ -23,7 +23,8 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("poster")
     parser.add_argument("--page", type=int, default=2, help="the poster slide, counting from 1")
-    parser.add_argument("--sheets", type=int, default=9, choices=(6, 9))
+    parser.add_argument("--sheets", type=int, default=9, choices=(6, 8, 9),
+                        help="6: top two rows; 8: also the first two sheets of the last row")
     args = parser.parse_args()
 
     source = pymupdf.open(args.poster)
@@ -34,16 +35,16 @@ def main():
     top = (A4_LANDSCAPE.height - height * scale) / 2
 
     out = pymupdf.open()
-    for row in range(args.sheets // COLUMNS):
-        for column in range(COLUMNS):
-            sheet = out.new_page(width=A4_LANDSCAPE.width, height=A4_LANDSCAPE.height)
-            clip = pymupdf.Rect(column * width, row * height, (column + 1) * width,
-                                (row + 1) * height)
-            target = pymupdf.Rect(left, top, left + width * scale, top + height * scale)
-            sheet.show_pdf_page(target, source, args.page - 1, clip=clip)
-            sheet.insert_text((A4_LANDSCAPE.width - 62, A4_LANDSCAPE.height - 14),
-                              f"row {row + 1}, column {column + 1}", fontsize=6,
-                              color=(0.6, 0.6, 0.6))
+    cells = [(row, column) for row in range(ROWS) for column in range(COLUMNS)]
+    for row, column in cells[:args.sheets]:
+        sheet = out.new_page(width=A4_LANDSCAPE.width, height=A4_LANDSCAPE.height)
+        clip = pymupdf.Rect(column * width, row * height, (column + 1) * width,
+                            (row + 1) * height)
+        target = pymupdf.Rect(left, top, left + width * scale, top + height * scale)
+        sheet.show_pdf_page(target, source, args.page - 1, clip=clip)
+        sheet.insert_text((A4_LANDSCAPE.width - 62, A4_LANDSCAPE.height - 14),
+                          f"row {row + 1}, column {column + 1}", fontsize=6,
+                          color=(0.6, 0.6, 0.6))
     OUT.mkdir(parents=True, exist_ok=True)
     path = OUT / f"poster-a4-{args.sheets}-sheets.pdf"
     out.save(path, garbage=3, deflate=True)
