@@ -1,0 +1,32 @@
+# Figures for the report and poster
+
+Each figure is a PDF (vector, for LaTeX) and a PNG (300 dpi, for the poster). Sizes fit an
+ACL paper: one column is 3.03 in wide, the full page 6.3 in. Make them all again with
+`python scripts/figures/make_figures.py` (needs matplotlib, numpy, scipy and Pillow); the
+data they use is in `data/`.
+
+| File | Width | What it shows |
+|---|---|---|
+| `architecture` | page | (a) What D2-Omni does: microphone and camera in, a decision every 80 ms, speech out, its own speech fed back. Blue parts are new in D2-Omni. (b) How user audio, own speech, video and the last word share each 80 ms step; 12 video tokens per image, one empty slot every 2 s. Uses a real test clip and a real spoken answer by v2. |
+| `conditions` | page | One test episode on a timeline (frames, scene sound, spoken question, answer) and what each input condition keeps, removes or replaces, with v2's accuracy. |
+| `avqa_results` | column | Accuracy on the 2,947 held-out AVQA test questions by input condition for original D2, v1 and v2, with 95% intervals. Choice letter, timing ignored. |
+| `early_responses` | column | When each model starts to answer, from the start of the spoken question. D2 and v1 answer during the pause after the first sentence on 27–29% of questions; v2 waits. |
+| `picture_over_sound` | column | When sound alone and picture alone give different answers, the full-input answer follows the picture 80% of the time (v2). |
+| `training_loss` | column | v2's text loss on training batches and on held-out episodes, by data source. |
+| `example_success` | page | Lionesses: v2 is right only with both inputs (tiger from either input alone, lion from both). |
+| `example_failure` | page | A dim lion behind bars: the sound alone gives lion, adding the picture changes v2's answer to tiger. |
+
+Notes for captions:
+
+- Frames in the example figures are shown at 128×96 pixels, the size the model receives.
+- `training_loss`: the loss averages over every text position, most of them silence, so it
+  is small even where answer accuracy is not perfect. Held-out AVQA loss is lowest near
+  update 1,000 and rises slightly after; held-out conversation loss stays flat while the
+  training loss keeps falling (63 training conversations).
+- Colours follow the model in every chart: v2 blue, v1 orange, original D2 green.
+
+Data files: `data/avqa_test_answers.csv.gz` (one row per model, question and condition,
+with the four letter scores), `data/avqa_test_questions.jsonl.gz` (question, options,
+answer, type, clip, question length), `data/examples/` (frames, scene sound and spoken
+question for the two examples, and one spoken answer by v2). `scripts/figures/collect_avqa.py`
+rebuilds the two data files from the ORCD runs.

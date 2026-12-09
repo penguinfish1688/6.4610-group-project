@@ -122,6 +122,23 @@ Paired comparisons from this rerun (exact McNemar test):
 | mix-v2 full input against mismatched video | 28 | 4 | < 0.001 |
 | mix-v2 no video against original D2 | 12 | 5 | 0.14 |
 
+### Spoken answers
+
+The free-running outputs above were transcribed with Parakeet TDT 0.6B v2, the ASR model
+Full-Duplex-Bench uses (each output cut to its speech, `scripts/evaluation/spoken_answers.py`).
+The spoken choice letter is read from the first sound of the reply.
+
+| Run (128 clips) | Text answer right | Spoken answer right | Spoken and text letter agree |
+|---|---:|---:|---:|
+| mix-v2, full input | 119 | 118 | 127 |
+| mix-v2, scene audio muted | 114 | 113 | 126 |
+| mix-v2, no video | 106 | 106 | 126 |
+| mix-v2, another clip's video | 95 | 95 | 128 |
+| step 9,000, full input | 100 | 97 | 125 |
+| original D2, audio only | 99 | 99 | 126 |
+
+The spoken answer says the same letter as the text on 98% or more of clips for every model.
+
 ## 4. Latency on the 128 development clips (add to "Throughput and user-visible latency")
 
 Measured on the 128 development clips with free-running generation, the same runner for
