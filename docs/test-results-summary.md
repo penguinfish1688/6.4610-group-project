@@ -33,12 +33,18 @@ Original D2 has no video input, so it has two conditions:
 | Scene audio | 76.9% | 54.6% |
 | Neither | 47.0% | 36.0% |
 
-It responded before the question ended on 28.7% of questions with scene audio. It never
-trained on this layout (a 10-second clip, then a 15-second spoken question with four
-options) and usually starts to talk about 2 seconds into the question. The score with
-timing is too strict for it: on the 128 development clips the scorer marked 26 as early,
-and free-running generation still answered 15 of those correctly. Its free-running
+It responded before the question ended on 28.7% of questions with scene audio. The score
+with timing is too strict for it: on the 128 development clips the scorer marked 26 as
+early, and free-running generation still answered 15 of those correctly. Its free-running
 accuracy there was 77%, between the two scores (85% and 66%).
+
+**What triggers the early response.** In a sample of 328 test questions, 71 have a pause
+of about 1.1 seconds after the first sentence of the spoken prompt ("Listen to the
+preceding audio."); in the others that pause is about 0.4 seconds. Original D2 responded
+early on all 71 long-pause questions, about 0.6 seconds into the pause, and on 5% of the
+others. It treats a long silence as the end of the user's turn, which is normal for a
+conversational model. Step 9,000 responds early on the same questions. Step 3,000 waits
+through the pause.
 
 ## Sound–video matching, test episodes
 
@@ -119,8 +125,8 @@ all three models:
 - **It compares sound and picture.** Matching is 75.5% with both inputs and at chance
   with either removed.
 - **Step 3,000 waits for the whole question.** Step 9,000 and original D2 start to respond
-  about 2 seconds into the spoken question, before the options, on more than a quarter of
-  the questions; step 3,000 did so once.
+  during a long pause about 2 seconds into the spoken question, before the options, on
+  more than a quarter of the questions; step 3,000 did so once.
 - **Step 9,000 inherited the early response from original D2.** Of the questions where
   step 9,000 responds early, 95% are questions where original D2 also does, almost always
   at the same moment (701 of 770 within 0.25 seconds). Step 9,000's training did not remove
@@ -141,5 +147,8 @@ all three models:
   Step 9,000 trained on the same episode layout with a different voice. On the 128
   development clips, which use its own voice, it responded early on 17% of clips (27% here)
   and step 3,000 still won, 119 correct against 100.
+- The scores with timing for step 9,000 and original D2 depend on how many spoken
+  questions contain a long pause (about 28% here). Whether step 3,000 now waits too long
+  after ordinary pauses in conversation is what Full-Duplex-Bench will show.
 - FDB, Daily-Omni and AVHBench have not been run on step 3,000; the numbers in RESULTS.md
   for those are step 9,000.

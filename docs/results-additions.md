@@ -64,6 +64,14 @@ original D2: of the questions where step 9,000 responds early without video, 95%
 questions where original D2 also does, at the same moment in 701 of 770 cases (within
 0.25 seconds).
 
+**What triggers the early response.** In a sample of 328 test questions, 71 have a pause
+of about 1.1 seconds after the first sentence of the spoken prompt ("Listen to the
+preceding audio."); in the others that pause is about 0.4 seconds. Original D2 responded
+early on all 71 long-pause questions, about 0.6 seconds into the pause, and on 5% of the
+others. It treats a long silence as the end of the user's turn, which is normal for a
+conversational model. Step 9,000 responds early on the same questions. Step 3,000 waits
+through the pause.
+
 **Video matters on the test set too.** For step 9,000, removing the video lost 597 answers
 and gained 100 on the same questions (exact McNemar test, p < 10⁻⁸⁰, choice letters).
 Muting the scene audio lost 118 and gained 47 (p < 10⁻⁷).
