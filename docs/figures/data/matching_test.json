@@ -1,0 +1,9 @@
+{
+  "source": "docs/test-evaluation.md and docs/results-additions.md: choice-letter accuracy (%) on the 2,943 held-out sound-video matching episodes built from the official AVQA test clips. Intervals are computed from these rounded percentages.",
+  "episodes": 2943,
+  "accuracy": {
+    "v2": {"correct": 75.8, "scene_audio_muted": 50.9, "padding": 50.2, "neither": 49.1},
+    "v1": {"correct": 49.9, "scene_audio_muted": 50.0, "padding": 49.9, "neither": 49.9},
+    "D2": {"padding": 49.6, "neither": 49.4}
+  }
+}
