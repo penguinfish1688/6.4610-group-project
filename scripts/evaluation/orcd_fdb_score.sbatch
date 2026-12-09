@@ -26,7 +26,8 @@ export HF_HOME="$fdb/hf" PYTHONUNBUFFERED=1 OMP_NUM_THREADS=8
 # The official asr.py moves the model to the GPU; on a CPU node that call does nothing.
 on_any_device='import runpy, sys, torch
 if not torch.cuda.is_available():
-    torch.nn.Module.cuda = lambda self, *args, **kwargs: self
+    from nemo.core.classes.modelPT import ModelPT  # NeMo models override cuda() themselves.
+    torch.nn.Module.cuda = ModelPT.cuda = lambda self, *args, **kwargs: self
 sys.argv = [sys.argv[1]] + sys.argv[2:]
 runpy.run_path(sys.argv[0], run_name="__main__")'
 if [ "${TRANSCRIBE:-1}" = 1 ]; then
