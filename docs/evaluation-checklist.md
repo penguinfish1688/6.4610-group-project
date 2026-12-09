@@ -14,7 +14,8 @@ v1 is step 9,000; v2 is mix-v2 step 3,000; D2 is original audio-only D2.
 | The results transfer beyond AVQA | Daily-Omni, 1,197 questions in the same streaming spoken format, D2 / v1 / v2 with the same ablations, by question type | Queued (build, then scoring) |
 | v2 waits for the whole question | Early responses: 27% (v1), 29% (D2), about 0% (v2); cause found (a 1.1 s pause in the spoken prompt) | Done |
 | The fast scorer matches real generation | Free-running generation on 128 clips: same verdict on 125 (v2) and 121 (v1) | Done |
-| The spoken answer says what the text says | Parakeet ASR on all 128-clip free-running outputs; spoken vs text letter | Queued (CPU job) |
+| The spoken answer says what the text says | Parakeet ASR on all 128-clip free-running outputs: spoken and text letters agree on 127 of 128 (v2, full input); spoken answer right on 118, text on 119 | Done |
+| v2 leans on the picture | When sound alone and picture alone disagree (749 questions), the full-input answer follows the picture 80% of the time and the sound 18% | Done ([figure](figures/picture_over_sound.png)) |
 | Full-duplex behaviour is kept | Full-Duplex-Bench v1: interruption (200), synthetic pause (137), backchannel (55); D2 / v1 / v2 through one pipeline; per-clip results for paired tests | Queued (GPU) |
 | Latency is close to D2 | FDB interruption latency (official, and +80 ms as in the D2 paper); per-tick time and real-time factor on one H100 for D2 and v2 | Queued (GPU) |
 | No test leakage | Test videos exclude every training source video (4 AVQA videos removed; 1 Daily-Omni video, 1 question, removed) | Done |
