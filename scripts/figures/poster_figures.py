@@ -24,7 +24,7 @@ def full_duplex():
     from matplotlib.patches import Rectangle
 
     plt, INK, INK2 = mf.plt, mf.INK, mf.INK2
-    fig, ax = plt.subplots(figsize=(3.5, 1.75))
+    fig, ax = plt.subplots(figsize=(3.0, 1.6))
     rows = {"You": 2.0, "Camera": 1.0, "Model": 0.0}
     you = [(0.1, 2.7), (4.25, 5.6)]
     model = [(1.35, 1.75), (2.95, 4.55), (5.85, 7.9)]
