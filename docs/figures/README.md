@@ -13,6 +13,7 @@ data they use is in `data/`.
 | `early_responses` | column | When each model starts to answer, from the start of the spoken question. D2 and v1 answer during the pause after the first sentence on 27–29% of questions; v2 waits. |
 | `picture_over_sound` | column | When sound alone and picture alone give different answers, the full-input answer follows the picture 80% of the time (v2). |
 | `training_loss` | column | v2's text loss on training batches and on held-out episodes, by data source. |
+| `examples` | page | The two examples below stacked as (a) and (b), sharing frame times, time axis and legend; for the report. |
 | `example_success` | page | Lionesses: v2 is right only with both inputs (tiger from either input alone, lion from both). |
 | `example_failure` | page | A dim lion behind bars: the sound alone gives lion, adding the picture changes v2's answer to tiger. |
 | `dailyomni_results` | column | Not made yet (needs `data/dailyomni_answers.csv.gz`). Same chart as `avqa_results` for the Daily-Omni questions; no wrong-video row. |
