@@ -1,33 +1,35 @@
-% Held-out AVQA test accuracy for D2-Omni v1 (step 9,000) and v2 (step 3,000).
+% Held-out AVQA test accuracy for original D2, D2-Omni v1 (step 9,000) and v2 (step 3,000).
 % Choice-letter accuracy only; response timing is ignored. Sized for one ACL column.
-% Source: runs/test-step9000-avqa and runs/test-mixv2-avqa on ORCD (docs/test-evaluation.md).
-% 95% Wilson intervals, v1 / v2:
-%   audio + video        87.4-89.7 / 90.0-92.0
-%   video only           84.9-87.4 / 87.4-89.7
-%   audio only           70.1-73.3 / 74.6-77.7
-%   neither              38.9-42.5 / 42.7-46.3
-%   other clip's video   51.5-55.1 / 61.9-65.4
+% Source: runs/test-{based2,step9000,mixv2}-avqa on ORCD (docs/test-evaluation.md).
+% 95% Wilson intervals, D2 / v1 / v2:
+%   audio + video        -         / 87.4-89.7 / 90.0-92.0
+%   video only           -         / 84.9-87.4 / 87.4-89.7
+%   audio only           75.3-78.3 / 70.1-73.3 / 74.6-77.7
+%   neither              45.2-48.8 / 38.9-42.5 / 42.7-46.3
+%   wrong video          -         / 51.5-55.1 / 61.9-65.4
+% Paired tests (exact McNemar, same questions): v2 vs D2, audio only: p = 0.37;
+% neither: D2 higher, p = 0.005. v2 vs v1: p < 0.001 in every row.
 % Requires \usepackage{booktabs} in the preamble.
 % [!ht] places the table where it is written if it fits, otherwise at the top of the next
 % column. To force it exactly here, add \usepackage{float} and use [H] instead.
 \begin{table}[!ht]
   \centering
-  \begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lcc@{}}
+  \begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lccc@{}}
     \toprule
-    Scene input & v1 & v2 \\
+    Scene input & D2 & v1 & v2 \\
     \midrule
-    Audio + video              & 88.6 & \textbf{91.0} \\
-    Video only (audio muted)   & 86.2 & 88.6 \\
-    Audio only (video hidden)  & 71.7 & 76.2 \\
-    Neither                    & 40.7 & 44.5 \\
-    Audio + other clip's video & 53.3 & 63.6 \\
+    Audio + video       & --   & 88.6 & 91.0 \\
+    Video only          & --   & 86.2 & 88.6 \\
+    Audio only          & 76.9 & 71.7 & 76.2 \\
+    Neither             & 47.0 & 40.7 & 44.5 \\
+    Audio + wrong video & --   & 53.3 & 63.6 \\
     \bottomrule
   \end{tabular*}
   \caption{Accuracy (\%) on the 2,947 held-out official AVQA test questions for
-    D2-Omni v1 (step 9,000) and v2 (step 3,000): the model picks the right choice
-    letter, with response timing ignored. The spoken question and its options are
-    present in every row. All 95\% Wilson intervals are within $\pm$1.8 points. v2 is
-    more accurate than v1 in every row ($p < 0.001$, exact McNemar test on the same
-    questions).}
+    original D2, which has no video input, and D2-Omni v1 (step 9,000) and v2
+    (step 3,000): the model picks the right choice letter, with response timing ignored.
+    Video only: scene audio muted. Audio only: video hidden. Wrong video: another clip's
+    video. The spoken question and its options are present in every row. All 95\%
+    Wilson intervals are within $\pm$1.8 points.}
   \label{tab:avqa-test}
 \end{table}
