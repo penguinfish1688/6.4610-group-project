@@ -74,16 +74,23 @@ def wilson(right, total, z=1.959964):
     return centre - half, centre + half
 
 
-def load_answers():
-    answers = defaultdict(dict)
-    with gzip.open(DATA / "avqa_test_answers.csv.gz", "rt") as stream:
-        for row in csv.DictReader(stream):
-            answers[row["model"], row["condition"]][row["id"]] = row
+# Daily-Omni clips that also appear in a training source; their questions are not scored.
+DAILYOMNI_IN_TRAINING = {"0aaLWD7TUSU"}
+
+
+def load_answers(benchmark="avqa_test"):
+    """Answers keyed by (model, condition) then question id, and the questions v2 answered."""
     questions = {}
-    with gzip.open(DATA / "avqa_test_questions.jsonl.gz", "rt") as stream:
+    with gzip.open(DATA / f"{benchmark}_questions.jsonl.gz", "rt") as stream:
         for row in map(json.loads, stream):
-            if row["id"] in answers["v2", "correct"]:
+            if row.get("video_id") not in DAILYOMNI_IN_TRAINING:
                 questions[row["id"]] = row
+    answers = defaultdict(dict)
+    with gzip.open(DATA / f"{benchmark}_answers.csv.gz", "rt") as stream:
+        for row in csv.DictReader(stream):
+            if row["id"] in questions:
+                answers[row["model"], row["condition"]][row["id"]] = row
+    questions = {i: row for i, row in questions.items() if i in answers["v2", "correct"]}
     return answers, questions
 
 
@@ -96,10 +103,23 @@ def accuracy(rows):
 
 def avqa_results():
     """Choice-letter accuracy by input condition for the three models, with 95% intervals."""
-    answers, _ = load_answers()
-    fig, ax = plt.subplots(figsize=(COLUMN, 2.05))
+    accuracy_by_condition("avqa_test", CONDITION_ROWS,
+                          "Accuracy on 2,947 held-out AVQA test questions (%)", "avqa_results")
+
+
+def dailyomni_results():
+    """The same chart for the Daily-Omni questions (no wrong-video condition)."""
+    answers, questions = load_answers("dailyomni")
+    accuracy_by_condition("dailyomni", CONDITION_ROWS[:4],
+                          f"Accuracy on {len(questions):,} Daily-Omni questions (%)",
+                          "dailyomni_results", xmin=0)
+
+
+def accuracy_by_condition(benchmark, rows, xlabel, name, xmin=20):
+    answers, _ = load_answers(benchmark)
+    fig, ax = plt.subplots(figsize=(COLUMN, 0.4 * len(rows) + 0.05))
     offsets = {"v2": -0.25, "v1": 0.0, "D2": 0.25}
-    for row_index, (condition, label) in enumerate(CONDITION_ROWS):
+    for row_index, (condition, label) in enumerate(rows):
         for model, offset in offsets.items():
             cell = answers.get((model, condition))
             if not cell:
@@ -113,12 +133,12 @@ def avqa_results():
             ax.text(100 * high + 1.2, y, f"{100 * value:.1f}", va="center", ha="left",
                     fontsize=6.5, color=INK)
     ax.axvline(25, color=INK2, lw=0.6, ls=(0, (2, 2)))
-    ax.text(25.8, 3.55, "chance\n(25%)", fontsize=6.5, color=INK2, va="center")
-    ax.set_yticks(range(len(CONDITION_ROWS)), [label for _, label in CONDITION_ROWS])
+    ax.text(25.8, len(rows) - 1.45, "chance\n(25%)", fontsize=6.5, color=INK2, va="center")
+    ax.set_yticks(range(len(rows)), [label for _, label in rows])
     ax.invert_yaxis()
-    ax.set_xlim(20, 100)
-    ax.set_ylim(4.7, -0.5)
-    ax.set_xlabel("Accuracy on 2,947 held-out AVQA test questions (%)")
+    ax.set_xlim(xmin, 100)
+    ax.set_ylim(len(rows) - 0.3, -0.5)
+    ax.set_xlabel(xlabel)
     ax.tick_params(axis="y", length=0)
     ax.spines["left"].set_visible(False)
     ax.grid(axis="x", color=RULE, lw=0.5)
@@ -127,7 +147,46 @@ def avqa_results():
                           mec="white", mew=0.6, label=NAME[m]) for m in ("v2", "v1", "D2")]
     ax.legend(handles=handles, loc="lower left", frameon=False, handlelength=1.6,
               borderaxespad=0.2, ncol=3, columnspacing=1.0, bbox_to_anchor=(-0.32, 1.0))
-    save(fig, "avqa_results")
+    save(fig, name)
+
+
+def fdb_results():
+    """Full-Duplex-Bench: replies after an interruption, how fast, and talking over pauses."""
+    scores = json.loads((DATA / "fdb_scores.json").read_text())  # {model: scores.json}
+    panels = [  # (task, key, interval key, title, unit scale, x limits)
+        ("synthetic_user_interruption", "turn_over_rate", "turn_over_rate_interval_95",
+         "Replies after an interruption\n(higher is better)", 100, (0, 104)),
+        ("synthetic_user_interruption", "latency_seconds", "latency_interval_95",
+         "Seconds from interruption to reply\n(lower is better)", 1, (0, None)),
+        ("synthetic_pause_handling", "turn_over_rate", "turn_over_rate_interval_95",
+         "Talks during the user's pause\n(lower is better)", 100, (0, 104)),
+    ]
+    models = [m for m in ("v2", "v1", "D2") if m in scores]
+    fig, axes = plt.subplots(1, 3, figsize=(PAGE, 1.05), sharey=True,
+                             gridspec_kw=dict(wspace=0.35))
+    for ax, (task, key, interval, title, scale, limits) in zip(axes, panels):
+        top = 0
+        for y, model in enumerate(models):
+            entry = scores[model].get(task, {})
+            if key not in entry:
+                continue
+            value, (low, high) = entry[key] * scale, [v * scale for v in entry[interval]]
+            top = max(top, high)
+            ax.plot([low, high], [y, y], color=COLOR[model], lw=1.1, solid_capstyle="butt")
+            ax.plot(value, y, "o", ms=4.2, color=COLOR[model], mec="white", mew=0.6, zorder=3)
+            text = f"{value:.0f}%" if scale == 100 else f"{value:.2f} s"
+            ax.text(high, y - 0.32, text, ha="right", va="bottom", fontsize=6.5, color=INK)
+        ax.set_xlim(limits[0], limits[1] if limits[1] else top * 1.15)
+        if scale == 100:
+            ax.set_xticks([0, 25, 50, 75, 100], ["0", "25", "50", "75", "100%"])
+        ax.set_title(title, loc="left", fontsize=7.2, color=INK)
+        ax.grid(axis="x", color=RULE, lw=0.5)
+        ax.set_axisbelow(True)
+        ax.tick_params(axis="y", length=0)
+        ax.spines["left"].set_visible(False)
+    axes[0].set_yticks(range(len(models)), [NAME[m] for m in models])
+    axes[0].set_ylim(len(models) - 0.5, -0.7)
+    save(fig, "fdb_results")
 
 
 def picture_over_sound():
@@ -570,16 +629,22 @@ def example_failure():
                  "answer to tiger, its answer from the picture alone.")
 
 
-FIGURES = dict(architecture=architecture, conditions=conditions, avqa_results=avqa_results, picture_over_sound=picture_over_sound,
-               early_responses=early_responses, training_loss=training_loss,
-               example_success=example_success, example_failure=example_failure)
+FIGURES = dict(architecture=architecture, conditions=conditions, avqa_results=avqa_results,
+               picture_over_sound=picture_over_sound, early_responses=early_responses,
+               training_loss=training_loss, example_success=example_success,
+               example_failure=example_failure)
+# These need results that arrive later: each is made only once its data file exists.
+LATER = dict(dailyomni_results=(dailyomni_results, "dailyomni_answers.csv.gz"),
+             fdb_results=(fdb_results, "fdb_scores.json"))
 
 
 def main():
-    names = sys.argv[1:] or list(FIGURES)
+    figures = dict(FIGURES)
+    figures.update({name: make for name, (make, data) in LATER.items() if (DATA / data).exists()})
+    names = sys.argv[1:] or list(figures)
     OUT.mkdir(parents=True, exist_ok=True)
     for name in names:
-        FIGURES[name]()
+        figures[name]()
 
 
 if __name__ == "__main__":
