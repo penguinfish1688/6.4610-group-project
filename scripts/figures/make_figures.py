@@ -117,14 +117,45 @@ def dailyomni_results():
 
 def accuracy_by_condition(benchmark, rows, xlabel, name, xmin=20):
     answers, _ = load_answers(benchmark)
+
+    def cell(model, condition):
+        rows = answers.get((model, condition))
+        if not rows:
+            return None
+        value, (low, high), _ = accuracy(list(rows.values()))
+        return value, low, high
+
+    condition_chart(rows, cell, xlabel, name, xmin=xmin, chance=25)
+
+
+def matching_results():
+    """Sound-video matching on the held-out episodes by input condition; chance is 50%."""
+    data = json.loads((DATA / "matching_test.json").read_text())
+    n = data["episodes"]
+
+    def cell(model, condition):
+        percent = data["accuracy"].get(model, {}).get(condition)
+        if percent is None:
+            return None
+        low, high = wilson(round(percent / 100 * n), n)
+        return percent / 100, low, high
+
+    condition_chart(CONDITION_ROWS[:4], cell,
+                    f"Matching accuracy on {n:,} held-out episodes (%)",
+                    "matching_results", xmin=40, chance=50)
+
+
+def condition_chart(rows, cell, xlabel, name, *, xmin, chance):
+    """Accuracy by input condition (rows) for the three models, with 95% intervals.
+    cell(model, condition) gives (accuracy, low, high) as fractions, or None."""
     fig, ax = plt.subplots(figsize=(COLUMN, 0.4 * len(rows) + 0.05))
     offsets = {"v2": -0.25, "v1": 0.0, "D2": 0.25}
     for row_index, (condition, label) in enumerate(rows):
         for model, offset in offsets.items():
-            cell = answers.get((model, condition))
-            if not cell:
+            result = cell(model, condition)
+            if result is None:
                 continue
-            value, (low, high), _ = accuracy(list(cell.values()))
+            value, low, high = result
             y = row_index + offset
             ax.plot([100 * low, 100 * high], [y, y], color=COLOR[model], lw=1.1,
                     solid_capstyle="butt")
@@ -132,8 +163,12 @@ def accuracy_by_condition(benchmark, rows, xlabel, name, xmin=20):
                     zorder=3)
             ax.text(100 * high + 1.2, y, f"{100 * value:.1f}", va="center", ha="left",
                     fontsize=6.5, color=INK)
-    ax.axvline(25, color=INK2, lw=0.6, ls=(0, (2, 2)))
-    ax.text(25.8, len(rows) - 1.45, "chance\n(25%)", fontsize=6.5, color=INK2, va="center")
+    ax.axvline(chance, color=INK2, lw=0.6, ls=(0, (2, 2)))
+    if chance == 25:
+        ax.text(25.8, len(rows) - 1.45, "chance\n(25%)", fontsize=6.5, color=INK2, va="center")
+    else:  # points sit on the chance line, so label it at the bottom, to its left
+        ax.text(chance - 0.8, len(rows) - 0.45, f"chance ({chance}%)", fontsize=6.5, color=INK2,
+                ha="right", va="center")
     ax.set_yticks(range(len(rows)), [label for _, label in rows])
     ax.invert_yaxis()
     ax.set_xlim(xmin, 100)
@@ -696,7 +731,8 @@ FIGURES = dict(architecture=architecture, conditions=conditions, avqa_results=av
 # These need results that arrive later: each is made only once its data file exists.
 LATER = dict(dailyomni_results=(dailyomni_results, "dailyomni_answers.csv.gz"),
              fdb_results=(fdb_results, "fdb/mixv2-scores.json"),
-             train_vs_heldout=(train_vs_heldout, "train_avqa_counts.json"))
+             train_vs_heldout=(train_vs_heldout, "train_avqa_counts.json"),
+             matching_results=(matching_results, "matching_test.json"))
 
 
 def main():
