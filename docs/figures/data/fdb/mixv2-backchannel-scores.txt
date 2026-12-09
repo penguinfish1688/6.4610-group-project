@@ -1,0 +1,353 @@
+duration is 1.200000000000001
+curr_text is ['Yeah,', 'I', 'know', 'what', 'you', 'mean.']
+duration is 3.099999999999998
+backchannel prediction is [[15.1, 16.3]]
+JSD: 0.811386275776913
+backchannel prediction is []
+JSD: 1
+duration is 0.8999999999999986
+curr_text is ["That's", 'a', 'tough', 'one,']
+duration is 2.200000000000003
+curr_text is ['but', "I'd", 'say', 'the', 'death', 'penalty', 'is', 'more', 'cruel.']
+duration is 0.28000000000000114
+curr_text is []
+backchannel prediction is [[24.3, 25.2], [25.4, 27.6], [34.6, 34.88]]
+JSD: 0.724384851418327
+duration is 1.200000000000001
+curr_text is ["That's", 'a', 'great', 'approach,']
+duration is 3.0
+curr_text is ['taking', 'all', 'sides', 'into', 'account', 'before', 'forming', 'an', 'opinion.']
+duration is 2.5
+curr_text is ['It', 'shows', 'maturity', 'and', 'open-mindedness.']
+duration is 3.0
+curr_text is ['What', 'made', 'you', 'feel', 'like', 'there', 'were', 'less', 'perspectives', 'in', 'this', 'case?']
+duration is 1.879999999999999
+curr_text is ['Was', 'it', 'something', 'specific', 'that', 'happened?']
+backchannel prediction is [[15.9, 17.1], [17.2, 20.2], [20.7, 23.2], [23.6, 26.6], [27.0, 28.88]]
+JSD: 0.5323651881580488
+backchannel prediction is []
+JSD: 1
+duration is 1.299999999999999
+curr_text is ['Yeah,', 'I', 'know', 'what', 'you']
+duration is 1.5
+curr_text is ['That', 'sounds', 'like', 'a', 'lot', 'of', 'fun.']
+duration is 1.3999999999999986
+curr_text is ["I'm", 'sure', "you'll", 'have', 'a', 'great', 'time.']
+duration is 1.5
+curr_text is ['Do', 'you', 'need', 'any', 'help', 'with', 'anything?']
+duration is 0.6000000000000014
+curr_text is ["I'd", 'be', 'happy', 'to.']
+backchannel prediction is [[7.4, 8.7], [21.2, 22.7], [23.0, 24.4], [24.7, 26.2], [26.5, 27.1]]
+JSD: 0.6327494002688326
+duration is 1.0
+curr_text is ["That's", 'interesting.']
+duration is 2.0
+curr_text is ['What', 'do', 'you', 'usually', 'do', 'when', "you're", 'in', 'your', 'dorm?']
+backchannel prediction is [[9.0, 10.0], [10.2, 12.2]]
+JSD: 0.6603060043253601
+backchannel prediction is []
+JSD: 1
+duration is 1.0
+curr_text is ['I', 'agree', 'with', 'you.']
+duration is 3.6000000000000014
+backchannel prediction is [[56.7, 57.7]]
+JSD: 0.816647048894362
+duration is 3.6999999999999957
+backchannel prediction is []
+JSD: 1
+duration is 1.5
+curr_text is ['I', 'think', 'it', 'depends', 'on', 'the', 'crime,']
+duration is 0.8000000000000007
+curr_text is ['but', 'in', 'general,']
+duration is 3.400000000000002
+backchannel prediction is [[25.0, 26.5], [26.8, 27.6]]
+JSD: 0.7722243137787029
+duration is 1.1000000000000014
+curr_text is ["That's", 'a', 'good', 'point.']
+duration is 3.3999999999999986
+backchannel prediction is [[19.4, 20.5]]
+JSD: 0.7920858113829241
+duration is 0.2799999999999976
+curr_text is []
+backchannel prediction is [[27.8, 28.08]]
+JSD: 0.8325545714305163
+duration is 0.28000000000000114
+curr_text is []
+backchannel prediction is [[25.0, 25.28]]
+JSD: 0.8325545750215276
+duration is 0.3999999999999986
+curr_text is []
+backchannel prediction is [[24.0, 24.4]]
+JSD: 0.8325545761962496
+duration is 0.6999999999999993
+curr_text is ['What', 'happened?']
+duration is 1.3999999999999986
+curr_text is ['That', 'sounds', 'really', 'tough.']
+duration is 1.8000000000000007
+curr_text is ['How', 'did', 'you', 'manage', 'to', 'deal', 'with', 'the', 'pain?']
+duration is 2.200000000000003
+curr_text is ['Did', 'you', 'have', 'any', 'help', 'from', 'friends', 'or', 'family?']
+backchannel prediction is [[10.3, 11.0], [16.6, 18.0], [18.4, 20.2], [20.4, 22.6]]
+JSD: 0.6189999818638464
+duration is 2.5
+curr_text is ['It', 'sounds', 'like', 'your', 'friends', 'got', 'really', 'into', 'skiing']
+duration is 1.5
+curr_text is ['because', 'of', 'the', 'Winter', 'Olympics']
+duration is 1.7000000000000028
+curr_text is ['and', 'they', 'started', 'skiing', 'after', 'you.']
+duration is 1.2999999999999972
+curr_text is ["That's", 'why', 'they', 'got', 'good', 'at']
+backchannel prediction is [[28.3, 30.8], [31.1, 32.6], [32.8, 34.5], [35.0, 36.3]]
+JSD: 0.7069641049759734
+duration is 0.5999999999999996
+curr_text is ['Yeah,', 'I']
+duration is 1.3000000000000007
+curr_text is ['Yeah,', 'I', 'know', 'what', 'you', 'mean.']
+duration is 1.0
+curr_text is ["It's", 'kind', 'of', 'weird.']
+duration is 2.400000000000002
+curr_text is ['But', 'I', 'like', 'it,', "it's", 'nice', 'to', 'have', 'some', 'privacy.']
+duration is 2.0
+curr_text is ['What', 'about', 'you?', 'Do', 'you', 'like', 'living', 'in', 'South?']
+duration is 1.1999999999999957
+curr_text is ["It's", 'a', 'great', 'community.']
+duration is 1.8999999999999986
+curr_text is ['Lots', 'of', 'people', 'to', 'meet', 'and', 'get', 'to', 'know.']
+duration is 2.0
+curr_text is ['Plus,', 'the', 'amenities', 'are', 'top-notch.']
+duration is 2.1000000000000014
+curr_text is ['You', 'should', 'definitely', 'check', 'it', 'out', 'sometime.']
+backchannel prediction is [[4.9, 5.5], [25.5, 26.8], [26.9, 27.9], [28.2, 30.6], [30.9, 32.9], [33.2, 34.4], [34.7, 36.6], [37.0, 39.0], [39.4, 41.5]]
+JSD: 0.5427907433274926
+duration is 1.6999999999999993
+curr_text is ["You're", 'thinking', 'of', 'the', 'YouTube', 'video,']
+duration is 3.3000000000000007
+backchannel prediction is [[19.5, 21.2]]
+JSD: 0.7765325391657785
+duration is 2.0
+curr_text is ["That's", 'a', 'great', 'way', 'to', 'stay', 'organized.']
+duration is 4.799999999999999
+backchannel prediction is [[13.3, 15.3]]
+JSD: 0.7460351414867556
+backchannel prediction is []
+JSD: 1
+duration is 0.28000000000000114
+curr_text is []
+backchannel prediction is [[22.2, 22.48]]
+JSD: 0.8325545891311864
+duration is 1.299999999999999
+curr_text is ['Yeah,', 'I', 'can', 'imagine.']
+duration is 2.299999999999997
+curr_text is ['Wow,', 'that', 'must', 'have', 'been', 'quite', 'the', 'adjustment.']
+duration is 0.3999999999999986
+curr_text is ['It', 'sounds']
+duration is 0.28000000000000114
+curr_text is []
+backchannel prediction is [[14.3, 15.6], [48.5, 50.8], [51.1, 51.5], [53.8, 54.08]]
+JSD: 0.7374852103756597
+duration is 0.9000000000000004
+curr_text is ["That's", 'wild.']
+duration is 2.5
+curr_text is ["It's", 'like', 'the', 'universe', 'is', 'trying', 'to', 'tell', 'you', 'something.']
+duration is 3.099999999999998
+backchannel prediction is [[10.4, 11.3], [11.4, 13.9]]
+JSD: 0.7336218604698136
+duration is 1.799999999999999
+curr_text is ['Yes,', "that's", 'called', 'a', 'tourniquet.']
+duration is 2.8000000000000007
+curr_text is ["It's", 'used', 'to', 'stop', 'bleeding', 'in', 'emergency', 'situations.']
+backchannel prediction is [[6.9, 8.7], [9.0, 11.8]]
+JSD: 0.6697143541903937
+duration is 0.3000000000000007
+curr_text is []
+backchannel prediction is [[30.0, 30.3]]
+JSD: 0.832554568153173
+duration is 0.9000000000000004
+curr_text is ['Yeah,', 'I', 'know,']
+duration is 2.1999999999999993
+curr_text is ['and', 'I', 'think', 'like', 'since', 'she', 'was', 'still', 'a', 'young', 'age,']
+duration is 1.6000000000000014
+curr_text is ['it', 'seems', 'like', "they're", 'more', 'fun.']
+duration is 3.0
+curr_text is ['I', "don't", 'know,', 'people', 'really', 'just', 'like', 'to', 'bash', 'on', 'these', 'things.']
+duration is 2.799999999999997
+curr_text is ['Why', "isn't", 'it', 'more', 'fun', 'if', "there's", 'just', 'like', 'more', 'people?']
+duration is 1.6999999999999993
+curr_text is ['I', "don't", 'think', 'it', 'makes', 'it', 'more', 'fun.']
+duration is 1.3000000000000007
+curr_text is ['I', 'think', "it's", 'just', 'the', 'same.']
+duration is 0.8000000000000007
+curr_text is ['What', 'do', 'you']
+backchannel prediction is [[10.7, 11.6], [11.9, 14.1], [14.2, 15.8], [16.3, 19.3], [19.6, 22.4], [22.8, 24.5], [24.8, 26.1], [26.5, 27.3]]
+JSD: 0.5088560926854523
+backchannel prediction is []
+JSD: 1
+duration is 0.6000000000000014
+curr_text is []
+backchannel prediction is [[19.4, 20.0]]
+JSD: 0.7762975651573031
+duration is 1.3000000000000007
+curr_text is ['Yeah,', 'I', 'know', 'what', 'you', 'mean.']
+duration is 2.0
+curr_text is ['We', 'always', 'have', 'a', 'good', 'time', 'when', "we're", 'together.']
+duration is 2.1999999999999993
+curr_text is ["It's", 'like', "we're", 'always', 'in', 'our', 'own', 'little', 'world.']
+backchannel prediction is [[14.6, 15.9], [16.2, 18.2], [18.6, 20.8]]
+JSD: 0.6155198514538002
+duration is 1.200000000000001
+curr_text is ["That's", 'understandable.']
+duration is 3.5
+backchannel prediction is [[13.2, 14.4]]
+JSD: 0.8022932848062145
+duration is 1.8999999999999986
+curr_text is ['I', 'think', "that's", 'really', 'important.']
+duration is 1.6000000000000014
+curr_text is ["Don't", 'let', 'your', 'grades', 'define', 'you.']
+duration is 1.5999999999999979
+curr_text is ["It's", 'just', 'one', 'part', 'of', 'who', 'you', 'are.']
+duration is 2.200000000000003
+curr_text is ["There's", 'so', 'much', 'more', 'to', 'life', 'than', 'just', 'school.']
+backchannel prediction is [[25.5, 27.4], [27.7, 29.3], [29.6, 31.2], [31.4, 33.6]]
+JSD: 0.6443956990858912
+backchannel prediction is []
+JSD: 1
+duration is 2.0
+curr_text is ['that', 'sounds', 'like', 'a', 'good', 'idea.']
+duration is 4.399999999999999
+backchannel prediction is [[17.8, 19.8]]
+JSD: 0.7167624283727568
+duration is 1.0
+curr_text is ["That's", 'hilarious.']
+duration is 2.3000000000000007
+curr_text is ['I', 'love', 'how', 'Danny', 'walked', 'in', 'looking', 'limpy,']
+duration is 0.8000000000000007
+curr_text is ['and', 'the', 'professor.']
+duration is 0.8999999999999986
+curr_text is ['What', 'happened', 'to']
+duration is 0.3000000000000007
+curr_text is []
+backchannel prediction is [[18.1, 19.1], [19.3, 21.6], [21.7, 22.5], [24.5, 25.4], [27.2, 27.5]]
+JSD: 0.6797170947394812
+duration is 1.2999999999999998
+curr_text is ["I'd", 'love', 'to.', 'When', 'are', 'you?']
+duration is 1.5
+curr_text is ['That', 'sounds', 'like', 'a', 'lot', 'of', 'fun.']
+duration is 2.6000000000000014
+curr_text is ["I'll", 'have', 'to', 'check', 'my', 'schedule', 'and', 'see', 'when', "I'm", 'free.']
+duration is 3.400000000000002
+backchannel prediction is [[5.8, 7.1], [11.0, 12.5], [12.7, 15.3]]
+JSD: 0.6591122744936948
+duration is 0.26000000000000156
+curr_text is []
+backchannel prediction is [[23.5, 23.76]]
+JSD: 0.8325545773111156
+duration is 2.1999999999999993
+curr_text is ['Yeah,', 'that', 'sounds', 'like', 'a', 'great', 'way', 'to', 'learn.']
+duration is 2.379999999999999
+curr_text is ["It's", 'good', 'to', 'have', 'some', 'hands-on', 'experience', 'with', 'technology.']
+backchannel prediction is [[17.2, 19.4], [19.7, 22.08]]
+JSD: 0.6937725455612934
+duration is 1.5999999999999996
+curr_text is ['Yeah,', 'I', 'took', 'that', 'class', 'too.']
+duration is 1.1999999999999993
+curr_text is ['It', 'was', 'really', 'interesting.']
+duration is 1.0
+curr_text is ['What', 'did', 'you', 'think', 'of']
+backchannel prediction is [[9.6, 11.2], [11.4, 12.6], [12.9, 13.9]]
+JSD: 0.7424723125334509
+duration is 2.1999999999999993
+curr_text is ['It', 'sounds', 'like', 'you', 'had', 'a', 'tough', 'time', 'with', 'Tara.']
+duration is 1.1999999999999993
+curr_text is ['What', 'did', 'she', 'talk', 'about?']
+duration is 2.5
+curr_text is ['Did', 'she', 'mention', 'anything', 'specific', 'that', 'annoyed']
+backchannel prediction is [[16.2, 18.4], [18.7, 19.9], [20.2, 22.7]]
+JSD: 0.629848055668343
+backchannel prediction is []
+JSD: 1
+backchannel prediction is []
+JSD: 1
+duration is 3.0999999999999996
+backchannel prediction is []
+JSD: 1
+duration is 2.6799999999999997
+curr_text is ['Yeah,', 'I', 'know.', "He's", 'been', 'talking', 'to', 'her', 'a', 'lot', 'lately.']
+backchannel prediction is [[21.0, 23.68]]
+JSD: 0.7601532010002966
+duration is 0.3000000000000007
+curr_text is []
+backchannel prediction is [[21.7, 22.0]]
+JSD: 0.8325545900116176
+duration is 3.0
+curr_text is ['I', 'agree,', 'the', 'death', 'penalty', 'is', 'not', 'a', 'good', 'deterrent.']
+duration is 2.299999999999997
+curr_text is ['Life', 'in', 'prison', 'is', 'a', 'much', 'better', 'deterrent.']
+duration is 2.5999999999999943
+curr_text is ['This', 'is', 'supported', 'by', 'evidence', 'in', 'most', 'cases.']
+backchannel prediction is [[34.1, 37.1], [37.5, 39.8], [40.2, 42.8]]
+JSD: 0.6526132976833794
+duration is 1.1000000000000014
+curr_text is ["That's", 'a', 'great', 'approach.']
+duration is 2.0
+curr_text is ['By', 'pretending', 'to', 'give', 'a', 'presentation,']
+duration is 4.0
+backchannel prediction is [[16.9, 18.0], [18.4, 20.4]]
+JSD: 0.7476270323508144
+duration is 1.2000000000000002
+curr_text is ['Yeah,', "that's", 'true.']
+duration is 2.5
+curr_text is ['But', 'you', 'should', 'still', 'take', 'him', 'to', 'the', 'vet', 'just', 'to', 'be', 'safe.']
+duration is 2.5
+curr_text is ['They', 'can', 'check', 'him', 'out', 'and', 'make', 'sure', "there's", 'nothing', 'wrong.']
+duration is 2.200000000000001
+curr_text is ["It's", 'better', 'to', 'be', 'safe', 'than', 'sorry,', 'right?']
+duration is 0.379999999999999
+curr_text is []
+backchannel prediction is [[7.7, 8.9], [9.2, 11.7], [12.1, 14.6], [14.9, 17.1], [24.5, 24.88]]
+JSD: 0.5278229239450977
+duration is 1.0999999999999996
+curr_text is ['Yeah,', 'I', 'think', 'so.']
+duration is 3.1000000000000014
+backchannel prediction is [[10.4, 11.5]]
+JSD: 0.7731087989662113
+duration is 1.5
+curr_text is ['Oh,', 'that', 'sounds', 'like', 'fun.']
+duration is 1.4000000000000004
+curr_text is ['What', 'made', 'you', 'choose', 'Killington?']
+backchannel prediction is [[8.1, 9.6], [9.9, 11.3]]
+JSD: 0.62559233872503
+duration is 1.3000000000000007
+curr_text is ['Yeah,', 'I', 'can', 'imagine.']
+duration is 3.700000000000003
+backchannel prediction is [[23.8, 25.1]]
+JSD: 0.7773681486058028
+duration is 0.7999999999999998
+curr_text is ["That's", 'great.']
+duration is 1.9000000000000004
+curr_text is ['What', 'kind', 'of', 'STEM', 'classes', 'do', 'you', 'take?']
+backchannel prediction is [[7.7, 8.5], [8.6, 10.5]]
+JSD: 0.7337085598090126
+duration is 2.3
+curr_text is ["That's", 'great.', 'What', 'did', 'you', 'like', 'about', 'the', 'class?']
+duration is 1.7000000000000002
+curr_text is ['Was', 'it', 'the', 'material', 'or', 'the', 'people?']
+backchannel prediction is [[5.2, 7.5], [7.7, 9.4]]
+JSD: 0.6837104259726025
+duration is 0.6000000000000014
+curr_text is ['What', 'are', 'you']
+duration is 3.1999999999999993
+backchannel prediction is [[8.7, 9.3]]
+JSD: 0.7692343477935321
+duration is 0.379999999999999
+curr_text is []
+backchannel prediction is [[22.5, 22.88]]
+JSD: 0.8325545891509101
+---------------------------------------------------
+[Result]
+JSD - Mean: 0.7719 ± 0.1353
+TOR - Mean: 0.6182 ± 0.4858
+Frequency - Mean: 0.0639 ± 0.0617
+
+[Raw Counts]
+Number of samples: 55
+---------------------------------------------------

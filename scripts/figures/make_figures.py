@@ -150,14 +150,18 @@ def accuracy_by_condition(benchmark, rows, xlabel, name, xmin=20):
     save(fig, name)
 
 
+FDB_RUNS = {"v2": "mixv2", "v1": "step9000", "D2": "based2"}  # data/fdb/<run>-scores.json
+
+
 def fdb_results():
     """Full-Duplex-Bench: replies after an interruption, how fast, and talking over pauses."""
-    scores = json.loads((DATA / "fdb_scores.json").read_text())  # {model: scores.json}
+    scores = {model: json.loads((DATA / f"fdb/{run}-scores.json").read_text())
+              for model, run in FDB_RUNS.items() if (DATA / f"fdb/{run}-scores.json").exists()}
     panels = [  # (task, key, interval key, title, unit scale, x limits)
         ("synthetic_user_interruption", "turn_over_rate", "turn_over_rate_interval_95",
          "Replies after an interruption\n(higher is better)", 100, (0, 104)),
         ("synthetic_user_interruption", "latency_seconds", "latency_interval_95",
-         "Seconds from interruption to reply\n(lower is better)", 1, (0, None)),
+         "Milliseconds from interruption to reply\n(lower is better)", 1000, (0, None)),
         ("synthetic_pause_handling", "turn_over_rate", "turn_over_rate_interval_95",
          "Talks during the user's pause\n(lower is better)", 100, (0, 104)),
     ]
@@ -174,7 +178,7 @@ def fdb_results():
             top = max(top, high)
             ax.plot([low, high], [y, y], color=COLOR[model], lw=1.1, solid_capstyle="butt")
             ax.plot(value, y, "o", ms=4.2, color=COLOR[model], mec="white", mew=0.6, zorder=3)
-            text = f"{value:.0f}%" if scale == 100 else f"{value:.2f} s"
+            text = f"{value:.1f}%" if scale == 100 else f"{value:.0f} ms"
             ax.text(high, y - 0.32, text, ha="right", va="bottom", fontsize=6.5, color=INK)
         ax.set_xlim(limits[0], limits[1] if limits[1] else top * 1.15)
         if scale == 100:
@@ -187,6 +191,42 @@ def fdb_results():
     axes[0].set_yticks(range(len(models)), [NAME[m] for m in models])
     axes[0].set_ylim(len(models) - 0.5, -0.7)
     save(fig, "fdb_results")
+
+
+def train_vs_heldout():
+    """AVQA accuracy on training episodes against held-out test questions, by model and input."""
+    train = json.loads((DATA / "train_avqa_counts.json").read_text())  # {model: {cond: [r, n]}}
+    answers, _ = load_answers()
+    rows = [(m, c) for m in ("v1", "v2") if m in train
+            for c in ("correct", "padding") if c in train[m]]
+    fig, ax = plt.subplots(figsize=(COLUMN, 0.3 * len(rows) + 0.55))
+    for y, (model, condition) in enumerate(rows):
+        right, total = train[model][condition]
+        seen = 100 * right / total
+        held, _, _ = accuracy(list(answers[model, condition].values()))
+        held *= 100
+        ax.plot([held, seen], [y, y], color=COLOR[model], lw=1.1, zorder=2)
+        ax.plot(held, y, "o", ms=4.6, color=COLOR[model], mec="white", mew=0.6, zorder=3)
+        ax.plot(seen, y, "o", ms=4.6, mfc="white", mec=COLOR[model], mew=1.1, zorder=3)
+        ax.text(min(held, seen) - 1.2, y, f"{held:.1f}", ha="right", va="center", fontsize=6.5)
+        ax.text(max(held, seen) + 1.2, y, f"{seen:.1f}  (n = {total})", ha="left",
+                va="center", fontsize=6.5)
+    ax.set_yticks(range(len(rows)),
+                  [f"{NAME[m]}, {dict(CONDITION_ROWS)[c].lower()}" for m, c in rows])
+    ax.set_ylim(len(rows) - 0.5, -0.9)
+    ax.set_xlim(60, 104)
+    ax.set_xlabel("AVQA accuracy (%)")
+    ax.tick_params(axis="y", length=0)
+    ax.spines["left"].set_visible(False)
+    ax.grid(axis="x", color=RULE, lw=0.5)
+    ax.set_axisbelow(True)
+    handles = [plt.Line2D([], [], marker="o", ls="", ms=4.6, color=INK2, mec="white",
+                          label="held-out test questions"),
+               plt.Line2D([], [], marker="o", ls="", ms=4.6, mfc="white", mec=INK2, mew=1.1,
+                          label="training episodes")]
+    ax.legend(handles=handles, loc="upper left", frameon=False, ncol=2, handletextpad=0.3,
+              bbox_to_anchor=(-0.02, 1.0), borderaxespad=0.0, columnspacing=1.0)
+    save(fig, "train_vs_heldout")
 
 
 def picture_over_sound():
@@ -635,7 +675,8 @@ FIGURES = dict(architecture=architecture, conditions=conditions, avqa_results=av
                example_failure=example_failure)
 # These need results that arrive later: each is made only once its data file exists.
 LATER = dict(dailyomni_results=(dailyomni_results, "dailyomni_answers.csv.gz"),
-             fdb_results=(fdb_results, "fdb_scores.json"))
+             fdb_results=(fdb_results, "fdb/mixv2-scores.json"),
+             train_vs_heldout=(train_vs_heldout, "train_avqa_counts.json"))
 
 
 def main():
