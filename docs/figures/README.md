@@ -15,6 +15,8 @@ data they use is in `data/`.
 | `training_loss` | column | v2's text loss on training batches and on held-out episodes, by data source. |
 | `example_success` | page | Lionesses: v2 is right only with both inputs (tiger from either input alone, lion from both). |
 | `example_failure` | page | A dim lion behind bars: the sound alone gives lion, adding the picture changes v2's answer to tiger. |
+| `dailyomni_results` | column | Not made yet (needs `data/dailyomni_answers.csv.gz`). Same chart as `avqa_results` for the Daily-Omni questions; no wrong-video row. |
+| `fdb_results` | page | Not made yet (needs `data/fdb_scores.json`). Full-Duplex-Bench: share of interruptions answered, seconds to reply, and share of pauses the model talks over, for D2, v1 and v2 with 95% intervals. |
 
 Notes for captions:
 
@@ -29,4 +31,9 @@ Data files: `data/avqa_test_answers.csv.gz` (one row per model, question and con
 with the four letter scores), `data/avqa_test_questions.jsonl.gz` (question, options,
 answer, type, clip, question length), `data/examples/` (frames, scene sound and spoken
 question for the two examples, and one spoken answer by v2). `scripts/figures/collect_avqa.py`
-rebuilds the two data files from the ORCD runs.
+rebuilds the two data files from the ORCD runs (`--benchmark dailyomni` for Daily-Omni).
+
+`PYTHONPATH=. python scripts/figures/benchmark_stats.py avqa_test` (or `dailyomni`) prints
+the numbers behind the charts as Markdown: accuracy with 95% Wilson intervals, exact
+McNemar tests between conditions and models, accuracy by question type, and the share of
+questions answered before the question ends.
