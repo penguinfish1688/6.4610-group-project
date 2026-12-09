@@ -579,19 +579,24 @@ def conditions():
 
 # ----------------------------------------------------------------------------- examples
 
-def example(case, *, title, note, name):
-    """One AVQA test question: the frames the model sees, the sound, and v2's answers."""
+SUCCESS = ("avqatest-14634", "Right only with both inputs")
+FAILURE = ("avqatest-46975", "The picture overrides the right sound")
+
+
+def draw_example(fig, cell, answers, questions, case, title, *, top=True, bottom=True):
+    """One AVQA test question in one row: the frames the model sees, the scene sound, and
+    v2's probability for each option with both inputs and with each input alone. In a
+    stacked figure only the top row labels the frame times and only the bottom row has
+    the time axis and the legend."""
     from PIL import Image
     from scipy.io import wavfile
     from scipy.signal import spectrogram
 
-    answers, questions = load_answers()
     q = questions[case]
     folder = DATA / "examples" / case
     frames = sorted(folder.glob("frame_*.jpg"))[::2]
-    fig = plt.figure(figsize=(PAGE, 2.0))
-    grid = fig.add_gridspec(3, 7, height_ratios=[0.55, 0.45, 0.62],
-                            width_ratios=[1] * 5 + [0.42, 2.25], hspace=0.12, wspace=0.06)
+    grid = cell.subgridspec(3, 7, height_ratios=[0.55, 0.45, 0.5],
+                            width_ratios=[1] * 5 + [0.42, 2.25], hspace=0.1, wspace=0.06)
     for k, path in enumerate(frames):
         ax = fig.add_subplot(grid[0:2, k])
         # The model sees each image at 128 x 96 pixels.
@@ -600,39 +605,45 @@ def example(case, *, title, note, name):
         ax.set_xticks([]), ax.set_yticks([])
         for spine in ax.spines.values():
             spine.set_visible(True), spine.set_linewidth(0.4), spine.set_color(INK2)
-        ax.set_title(f"{float(path.stem.split('_')[1]):.0f} s", fontsize=6.5, color=INK2, pad=1.5)
+        if top:
+            ax.set_title(f"{float(path.stem.split('_')[1]):.0f} s", fontsize=6.5, color=INK2,
+                         pad=1.5)
+        if k == 0:
+            ax.annotate(title, xy=(0, 1), xycoords="axes fraction",
+                        xytext=(0, 11 if top else 3), textcoords="offset points",
+                        fontsize=8, fontweight="bold", color=INK, va="bottom")
     ax = fig.add_subplot(grid[2, :5])
     rate, wave = wavfile.read(folder / "scene.wav")
-    wave = wave.astype(np.float32)
-    f, t, power = spectrogram(wave, fs=rate, nperseg=512, noverlap=384)
+    f, t, power = spectrogram(wave.astype(np.float32), fs=rate, nperseg=512, noverlap=384)
     keep = f <= 6000
     ax.pcolormesh(t, f[keep] / 1000, 10 * np.log10(power[keep] + 1e-10), cmap="Greys",
                   shading="auto", rasterized=True)
+    ax.set_xlim(0, 10)
     ax.set_ylabel("kHz", fontsize=6.5, labelpad=1)
     ax.tick_params(labelsize=6, length=1.5, pad=1)
-    ax.set_xlabel("Scene sound, first 10 s (spectrogram)", fontsize=6.5, labelpad=1)
+    if bottom:
+        ax.set_xlabel("Scene sound (spectrogram), seconds", fontsize=6.5, labelpad=1)
+    else:
+        ax.tick_params(axis="x", labelbottom=False)
     for spine in ax.spines.values():
         spine.set_visible(False)
 
-    # Right: the question, then v2's probability for each option under three inputs.
     ax = fig.add_subplot(grid[0, 6])
     ax.set_axis_off()
-    ax.text(0, 1.0, title, fontsize=8, fontweight="bold", va="top", color=INK,
-            transform=ax.transAxes)
-    ax.text(0, 0.42, f"“{q['question']}”", fontsize=7.2, va="top", style="italic",
+    ax.text(0, 0.75, f"“{q['question']}”", fontsize=7.2, va="top", style="italic",
             color=INK, transform=ax.transAxes)
     conditions = [("correct", "audio\n+ video"), ("padding", "audio\nonly"),
                   ("scene_audio_muted", "video\nonly")]
     ax = fig.add_subplot(grid[1:, 6])
     ax.set_xlim(-1.55, 3.0)
-    ax.set_ylim(4.75, -0.75)
+    ax.set_ylim(3.5, -0.75)
     ax.set_axis_off()
     for c, (condition, label) in enumerate(conditions):
         row = answers["v2", condition][case]
         scores = np.array([float(row[f"score_{x}"]) for x in "ABCD"])
         probability = np.exp(scores - scores.max())
         probability /= probability.sum()
-        ax.text(c + 0.4, -0.55, label, fontsize=6.3, color=INK2, ha="center", va="bottom",
+        ax.text(c + 0.4, -0.5, label, fontsize=6.3, color=INK2, ha="center", va="bottom",
                 linespacing=0.95)
         for k, letter in enumerate("ABCD"):
             chosen = row["choice"] == letter
@@ -648,31 +659,40 @@ def example(case, *, title, note, name):
         correct = letter == q["answer"]
         ax.text(-0.1, k, f"{letter}. {q['choices'][k]}", fontsize=7, va="center", ha="right",
                 color=INK, fontweight="bold" if correct else "normal")
-    ax.text(-1.55, 4.55, "Bold: correct option. Dark bar: v2's answer.", fontsize=6.2,
-            color=INK2, va="center")
-    fig.text(0.02, -0.04, note, fontsize=6.8, color=INK2, va="top")
-    save(fig, name)
+    if bottom:
+        ax.text(-1.55, 3.75, "Bold: correct option. Dark bar: v2's answer.", fontsize=6.2,
+                color=INK2, va="top")
+
+
+def examples():
+    """The success and the failure example stacked, sharing labels, for the report."""
+    answers, questions = load_answers()
+    fig = plt.figure(figsize=(PAGE, 3.2))
+    outer = fig.add_gridspec(2, 1, hspace=0.2)
+    for i, ((case, title), letter) in enumerate(zip((SUCCESS, FAILURE), "ab")):
+        draw_example(fig, outer[i], answers, questions, case, f"({letter}) {title}",
+                     top=i == 0, bottom=i == 1)
+    save(fig, "examples")
 
 
 def example_success():
-    example("avqatest-14634", name="example_success",
-            title="Needs both inputs: v2 is right only with sound and video",
-            note="Lionesses, no mane. With the picture alone or the sound alone, v2 "
-                 "picks tiger; with both, lion. Original D2 (audio only) picks tiger.")
+    answers, questions = load_answers()
+    fig = plt.figure(figsize=(PAGE, 1.8))
+    draw_example(fig, fig.add_gridspec(1, 1)[0], answers, questions, *SUCCESS)
+    save(fig, "example_success")
 
 
 def example_failure():
-    example("avqatest-46975", name="example_failure",
-            title="The picture overrides the right sound",
-            note="A dim lion behind bars, shown at the model's 128×96 input size. "
-                 "From the sound alone v2 picks lion; adding this picture changes the "
-                 "answer to tiger, its answer from the picture alone.")
+    answers, questions = load_answers()
+    fig = plt.figure(figsize=(PAGE, 1.8))
+    draw_example(fig, fig.add_gridspec(1, 1)[0], answers, questions, *FAILURE)
+    save(fig, "example_failure")
 
 
 FIGURES = dict(architecture=architecture, conditions=conditions, avqa_results=avqa_results,
                picture_over_sound=picture_over_sound, early_responses=early_responses,
-               training_loss=training_loss, example_success=example_success,
-               example_failure=example_failure)
+               training_loss=training_loss, examples=examples,
+               example_success=example_success, example_failure=example_failure)
 # These need results that arrive later: each is made only once its data file exists.
 LATER = dict(dailyomni_results=(dailyomni_results, "dailyomni_answers.csv.gz"),
              fdb_results=(fdb_results, "fdb/mixv2-scores.json"),
