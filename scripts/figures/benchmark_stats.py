@@ -11,13 +11,22 @@ intervals and p-values are exact McNemar tests on the same questions.
 from __future__ import annotations
 
 from collections import defaultdict
+import math
 import sys
 
-from scripts.evaluation.answer_token import mcnemar
 from scripts.figures.make_figures import CONDITION_ROWS, load_answers, wilson
 
 MODELS = ("D2", "v1", "v2")
 LABEL = dict(CONDITION_ROWS)
+
+
+def mcnemar(only_first, only_second):
+    """Exact two-sided p-value that two conditions are equally accurate on the same questions."""
+    total = only_first + only_second
+    if total == 0:
+        return 1.0
+    tail = sum(math.comb(total, k) for k in range(min(only_first, only_second) + 1)) / 2**total
+    return min(1.0, 2 * tail)
 
 
 def right(row):
