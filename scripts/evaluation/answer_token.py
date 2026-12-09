@@ -44,6 +44,10 @@ def episode_spans(payload):
                                      strict=True)]
 
 
+class NoVideo(ValueError):
+    """An episode with no image, such as a training episode whose video was removed."""
+
+
 def answer_case(payload, span, pad_id):
     """The model inputs for one episode, ending at the answer's first tick.
 
@@ -71,7 +75,7 @@ def answer_case(payload, span, pad_id):
                 for segment in payload["vision_segments"]
                 if segment["start_tick"] < start + count and segment["end_tick"] > start]
     if not segments:
-        raise ValueError(f"Episode {span['id']} has no video")
+        raise NoVideo(f"Episode {span['id']} has no video")
     batch = chunk_tensors(dict(tensors=tensors, ticks=count, vision_segments=segments),
                           0, count, pad_id)
     # The assistant has not spoken yet in a new session.
@@ -252,7 +256,7 @@ def run(args):
     print(json.dumps(dict(event="model_ready", checkpoint=step, files=len(files),
                           conditions=args.conditions)), flush=True)
     donor = donor_id = None
-    scored = 0
+    scored = skipped = 0
     with answers.open("a") as stream:
         for row in files:
             path = (root / row["path"]).resolve()
@@ -264,7 +268,13 @@ def run(args):
                 # Released files name episodes by clip; add the file and position, as the
                 # free-running runner does, so results can be joined.
                 identity = span["id"] if "episodes" in payload else f"{stem}-{index:03d}"
-                batch, reference = answer_case(payload, span, model.pad_id)
+                try:
+                    batch, reference = answer_case(payload, span, model.pad_id)
+                except NoVideo:
+                    # Training files hold episodes whose video was removed on purpose; they
+                    # have no image to remove or replace, so they are left out and counted.
+                    skipped += 1
+                    continue
                 if reference not in letters:
                     raise ValueError(f"The answer of {identity} does not start with a choice letter")
                 # Sound matching has two choices; AVQA questions have four.
@@ -309,6 +319,7 @@ def run(args):
                     if scored % 200 == 0:
                         print(json.dumps(dict(event="progress", scored=scored)), flush=True)
                 donor, donor_id = batch, identity
+    print(json.dumps(dict(event="done", scored=scored, skipped_without_video=skipped)), flush=True)
     if not args.shard:
         write_summary(args.output)
 
