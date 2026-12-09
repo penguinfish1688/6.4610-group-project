@@ -194,9 +194,12 @@ def plan(train_rows, test_rows, *, avqa, match, video_dropout=0.15, scene_mute=0
     return episodes
 
 
-def write_plan(episodes, output, settings):
+def write_plan(episodes, output, settings, exist_ok=False):
+    """Write the plan files. exist_ok allows a folder that already holds the media."""
     output = Path(output)
-    output.mkdir(parents=True, exist_ok=False)
+    output.mkdir(parents=True, exist_ok=exist_ok)
+    if (output / "episodes.jsonl").exists():
+        raise FileExistsError(f"A plan already exists in {output}")
     with (output / "episodes.jsonl").open("w", encoding="utf-8") as stream:
         for row in episodes:
             stream.write(json.dumps(row, ensure_ascii=False) + "\n")

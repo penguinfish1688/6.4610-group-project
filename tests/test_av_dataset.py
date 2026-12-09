@@ -533,3 +533,27 @@ def test_each_test_episode_is_packed_alone():
     groups = pack_episodes(episodes, 9000)
     assert [[row["id"] for row in group] for group in groups] == [
         ["t0"], ["t1"], ["t2"], ["p0", "p1"]]
+
+
+def test_daily_omni_plan_keeps_the_official_options_and_answer(tmp_path):
+    from scripts.av_dataset.plan_dailyomni import plan_dailyomni, speakable
+
+    rows = [
+        dict(Question="What happens after the bell rings?",
+             Choice=["A. A dog barks → A door opens", "B. Rain", "C. Music", "D. Silence"],
+             Answer="A", video_id="vid1", Type="Event Sequence", video_duration="30s"),
+        dict(Question="Where is it?", Choice=["A. x", "B. y", "C. z", "D. w"],
+             Answer="D", video_id="missing", Type="Inference", video_duration="60s"),
+    ]
+    episodes = plan_dailyomni(rows, available={"vid1": "videos/vid1.mp4"})
+    assert len(episodes) == 1
+    row = episodes[0]
+    assert row["source"] == "dailyomni" and row["split"] == "test" and row["video"]
+    assert row["clip"] == row["scene_audio"] == "videos/vid1.mp4"
+    assert row["assistant_text"] == "A. A dog barks then A door opens"
+    assert "A. A dog barks then A door opens B. Rain C. Music D. Silence" in row["user_text"]
+    assert row["label"]["answer"] == 0 and row["label"]["question_type"] == "Event Sequence"
+    assert speakable("C) left->right") == "left then right"
+    write_plan(episodes, tmp_path / "plan", {}, exist_ok=False)
+    with pytest.raises(FileExistsError):
+        write_plan(episodes, tmp_path / "plan", {}, exist_ok=True)
