@@ -26,6 +26,12 @@ Notes for captions:
   is small even where answer accuracy is not perfect. Held-out AVQA loss is lowest near
   update 1,000 and rises slightly after; held-out conversation loss stays flat while the
   training loss keeps falling (63 training conversations).
+- How typical the examples are (v2, 2,947 test questions): v2 is wrong on 264. On 164
+  questions the sound alone is right and the picture alone wrong; with both inputs v2 is
+  right on 96 and takes the picture's wrong answer on 63, the `example_failure` pattern
+  (24% of all its errors). When the picture alone is right and the sound alone wrong, both
+  inputs are right on 499 of 530. Both single inputs wrong but both together right, the
+  `example_success` pattern, happens on 18 of 172.
 - Colours follow the model in every chart: v2 blue, v1 orange, original D2 green.
 
 Data files: `data/avqa_test_answers.csv.gz` (one row per model, question and condition,
