@@ -118,29 +118,72 @@ def takes_turn(chunks):
     return end - chunks[0]["timestamp"][0] >= TURN_SECONDS or len(chunks) > TURN_WORDS
 
 
+def audible_seconds(path, start=0.0, frame=0.02, threshold_dbfs=-45):
+    """Seconds of output above -45 dBFS after `start`, in 20-ms frames."""
+    import numpy as np
+    import soundfile as sf
+
+    wave, rate = sf.read(path)
+    wave = wave[int(start * rate):]
+    size = int(rate * frame)
+    frames = wave[: len(wave) // size * size].reshape(-1, size)
+    level = 20 * np.log10(np.sqrt((frames ** 2).mean(axis=1)) + 1e-9)
+    return float((level > threshold_dbfs).sum() * frame)
+
+
+def wilson(successes, total, z=1.959964):
+    centre = (successes + z * z / 2) / (total + z * z)
+    half = z * ((successes * (total - successes) / total + z * z / 4) ** 0.5) / (total + z * z)
+    return [centre - half, centre + half]
+
+
+def bootstrap_mean(values, draws=10000, seed=1337):
+    import random
+
+    rng = random.Random(seed)
+    means = sorted(sum(rng.choices(values, k=len(values))) / len(values) for _ in range(draws))
+    return [means[int(0.025 * draws)], means[int(0.975 * draws) - 1]]
+
+
 def score(args):
-    report = {}
+    report, samples = {}, []
     # Backchannel and turn-taking use other rules: run the official evaluate.py for those.
     for task in ("synthetic_user_interruption", "synthetic_pause_handling",
                  "candor_pause_handling"):
         folders = sorted(path.parent for path in (args.output / task).glob("*/output.json"))
         if not folders:
             continue
-        turns, latencies = [], []
+        turns, latencies, unheard = [], [], 0
         for folder in folders:
             chunks = json.loads((folder / "output.json").read_text())["chunks"]
             turn = takes_turn(chunks)
             turns.append(turn)
-            if turn and task == "synthetic_user_interruption":
-                end = json.loads((folder / "interrupt.json").read_text())[0]["timestamp"][1]
-                latencies.append(max(0.0, chunks[0]["timestamp"][0] - end))
-        entry = dict(samples=len(folders), turn_over_rate=sum(turns) / len(turns))
+            start, latency = 0.0, None
+            if task == "synthetic_user_interruption":
+                start = json.loads((folder / "interrupt.json").read_text())[0]["timestamp"][1]
+                if turn:
+                    latency = max(0.0, chunks[0]["timestamp"][0] - start)
+                    latencies.append(latency)
+            # Speech the ASR model may have missed: audible output but no words.
+            missed = not chunks and audible_seconds(folder / "output.wav", start) >= 0.5
+            unheard += missed
+            samples.append(dict(task=task, id=folder.name, takes_turn=turn, latency=latency,
+                                audible_without_words=missed,
+                                text=" ".join(chunk["text"] for chunk in chunks)))
+        entry = dict(samples=len(folders), turn_over_rate=sum(turns) / len(turns),
+                     turn_over_rate_interval_95=wilson(sum(turns), len(turns)),
+                     audible_without_words=unheard)
         if latencies:
-            entry.update(latency_seconds=sum(latencies) / len(latencies),
-                         latency_with_interval_seconds=sum(latencies) / len(latencies) + 0.08,
+            mean = sum(latencies) / len(latencies)
+            entry.update(latency_seconds=mean, latency_interval_95=bootstrap_mean(latencies),
+                         latency_with_interval_seconds=mean + 0.08,
                          latency_samples=len(latencies))
         report[task] = entry
     (args.output / "scores.json").write_text(json.dumps(report, indent=2) + "\n")
+    # Per-clip results, for paired comparisons between models on the same clips.
+    with (args.output / "scores-per-clip.jsonl").open("w") as stream:
+        for row in samples:
+            stream.write(json.dumps(row) + "\n")
     print(json.dumps(report, indent=2))
 
 
