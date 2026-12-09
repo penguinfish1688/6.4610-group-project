@@ -113,22 +113,22 @@ gains none (p = 0.06).
 Step 9,000 was not trained on sound matching and is at chance on `match_test` (49.9% of
 2,943 episodes, the same under every condition).
 
-### Official test questions, mix-v2 step 3,000 (2,514 of 2,947 questions so far)
+### Official test questions, mix-v2 step 3,000 (2,947 questions)
 
 | Inputs | Letter accuracy | Early responses | End-to-end accuracy |
 |---|---:|---:|---:|
-| Correct video and sound | 91.2% (90.1 to 92.3) | 0.0% (1 question) | 91.2% (90.0 to 92.3) |
-| Scene sound muted | 88.9% (87.6 to 90.1) | 0.0% | 88.9% (87.6 to 90.1) |
-| Video hidden | 76.2% (74.5 to 77.9) | 0.0% | 76.2% (74.5 to 77.9) |
-| Both removed | 44.4% (42.4 to 46.3) | 0.0% | 44.4% (42.4 to 46.3) |
-| Mismatched video | 63.2% (61.3 to 65.1) | 0.0% | 63.2% (61.3 to 65.1) |
+| Correct video and sound | 91.0% (90.0 to 92.0) | 0.0% | 91.0% (89.9 to 92.0) |
+| Scene sound muted | 88.6% (87.4 to 89.7) | 0.0% | 88.6% (87.4 to 89.7) |
+| Video hidden | 76.2% (74.6 to 77.7) | 0.0% | 76.2% (74.6 to 77.7) |
+| Both removed | 44.5% (42.7 to 46.3) | 0.0% | 44.5% (42.7 to 46.3) |
+| Mismatched video | 63.6% (61.9 to 65.4) | 0.1% | 63.6% (61.9 to 65.4) |
 
-The scored questions are an even sample (13 of every 16); the rest are queued. Against
-correct inputs on the same questions: hiding the video loses 443 answers and gains 66,
-muting the scene sound loses 93 and gains 34, and mismatched video loses 769 and gains 66
-(all p < 10⁻⁶). On `match_test` (2,004 of 2,943 episodes so far) mix-v2 scores 75.5%
-(73.6 to 77.3) with both inputs, 51.3% with the scene sound muted, 50.1% with the video
-hidden and 49.4% with both removed.
+Against correct inputs on the same questions: hiding the video loses 517 answers and gains
+79, muting the scene sound loses 114 and gains 42, and mismatched video loses 883 and gains
+78 (all p < 10⁻⁸). Against step 9,000 on the same questions and condition, mix-v2's letter
+accuracy is higher in every condition (p < 0.001 in each). On `match_test` (2,943 episodes)
+mix-v2 scores 75.8% (74.2 to 77.3) with both inputs, 50.9% with the scene sound muted,
+50.2% with the video hidden and 49.1% with both removed.
 
 ### Official test questions, original D2 (2,947 questions, no video input)
 
@@ -139,7 +139,7 @@ hidden and 49.4% with both removed.
 
 Use the letter accuracy for original D2 (see the agreement notes above). On the same
 questions, mix-v2 with the video hidden picks the right letter as often as original D2
-(179 questions right only with mix-v2, 193 only with original D2, p = 0.50). Original D2 is
+(211 questions right only with mix-v2, 231 only with original D2, p = 0.37). Original D2 is
 at chance on `match_test` (49.6%).
 
 ### mix-v2 on its own probe episodes (development, new format)
@@ -151,7 +151,3 @@ at chance on `match_test` (49.6%).
 
 Sound matching falls to chance when either input is removed, so the model uses both.
 No early responses in these episodes.
-
-### Still running
-
-The last 15% of the mix-v2 test questions and the last third of its `match_test` episodes.

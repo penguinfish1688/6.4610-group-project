@@ -1,0 +1,26 @@
+% Held-out AVQA test accuracy for D2-Omni v1 (step 9,000) and v2 (step 3,000).
+% Choice-letter accuracy only; response timing is ignored.
+% Source: runs/test-step9000-avqa and runs/test-mixv2-avqa on ORCD (docs/test-evaluation.md).
+% Requires \usepackage{booktabs} in the preamble.
+\begin{table}[t]
+  \centering
+  \small
+  \begin{tabular}{@{}llccr@{}}
+    \toprule
+    \multicolumn{2}{@{}l}{Scene input} & D2-Omni v1 & D2-Omni v2 & \\
+    Audio & Video & (step 9,000) & (step 3,000) & $\Delta$ \\
+    \midrule
+    On    & Correct clip    & 88.6 {\scriptsize(87.4--89.7)} & \textbf{91.0} {\scriptsize(90.0--92.0)} & $+$2.4 \\
+    Muted & Correct clip    & 86.2 {\scriptsize(84.9--87.4)} & 88.6 {\scriptsize(87.4--89.7)} & $+$2.4 \\
+    On    & Hidden          & 71.7 {\scriptsize(70.1--73.3)} & 76.2 {\scriptsize(74.6--77.7)} & $+$4.5 \\
+    Muted & Hidden          & 40.7 {\scriptsize(38.9--42.5)} & 44.5 {\scriptsize(42.7--46.3)} & $+$3.8 \\
+    On    & Another clip's  & 53.3 {\scriptsize(51.5--55.1)} & 63.6 {\scriptsize(61.9--65.4)} & $+$10.3 \\
+    \bottomrule
+  \end{tabular}
+  \caption{Accuracy (\%) on the 2,947 held-out official AVQA test questions: the model
+    picks the right choice letter, with response timing ignored. Parentheses give 95\%
+    Wilson intervals. The spoken question and its options are present in every row.
+    The last row has 2,943 questions for v1 and 2,937 for v2. v2 is more accurate than
+    v1 in every row ($p < 0.001$, exact McNemar test on the same questions).}
+  \label{tab:avqa-test}
+\end{table}

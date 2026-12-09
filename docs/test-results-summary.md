@@ -1,8 +1,8 @@
 # Official AVQA test results: summary
 
-Status on 2026-12-08. Step 3,000 (mix-v2) covers 2,514 of the 2,947 test questions (85%)
-and 2,004 of the 2,943 matching episodes (68%); the rest are queued on ORCD and should
-move the numbers by well under a point. Original D2 and step 9,000 are complete.
+Status on 2026-12-09: complete. All three models are scored on all 2,947 test questions
+and 2,943 matching episodes. Step 9,000 is v1; step 3,000 (mix-v2) is v2.
+LaTeX for the main table: [report/avqa-test-table.tex](report/avqa-test-table.tex).
 Details: [results-additions.md](results-additions.md) (text ready for RESULTS.md),
 [test-evaluation.md](test-evaluation.md) (method).
 
@@ -16,15 +16,17 @@ None of the clips come from videos either run trained on. The table gives two ac
 
 | Scene evidence | Step 9,000: letter | Step 9,000: with timing | Step 3,000: letter | Step 3,000: with timing |
 |---|---:|---:|---:|---:|
-| Scene audio and correct video | 88.6% | 64.2% | **91.2%** | **91.2%** |
-| Correct video, scene audio muted | 86.2% | 64.8% | 88.9% | 88.9% |
+| Scene audio and correct video | 88.6% | 64.2% | **91.0%** | **91.0%** |
+| Correct video, scene audio muted | 86.2% | 64.8% | 88.6% | 88.6% |
 | Scene audio, no video | 71.7% | 52.2% | 76.2% | 76.2% |
-| Neither | 40.7% | 30.9% | 44.4% | 44.4% |
-| Scene audio and another clip's video | 53.3% | 39.4% | 63.2% | 63.2% |
+| Neither | 40.7% | 30.9% | 44.5% | 44.5% |
+| Scene audio and another clip's video | 53.3% | 39.4% | 63.6% | 63.6% |
 
-The two step 3,000 columns are equal because it responded before the question ended once in
-2,514 questions. Step 9,000 did so on 24% to 28% of questions in every condition. The 95%
-intervals are between ±1 and ±2 points.
+The two step 3,000 columns are equal because it responded before the question ended on at
+most 0.1% of questions in any condition. Step 9,000 did so on 24% to 28% of questions in
+every condition. The 95% intervals are between ±1 and ±2 points. On the choice letter,
+step 3,000 beats step 9,000 in every condition (p < 0.001 in each, exact McNemar test on
+the same questions).
 
 Original D2 has no video input, so it has two conditions:
 
@@ -50,9 +52,9 @@ through the pause.
 
 | Input | Original D2 | Step 9,000 | Step 3,000 (mix-v2) |
 |---|---:|---:|---:|
-| Sound and video | – | 49.9% | **75.5%** (73.6–77.3) |
-| Scene audio muted | – | 50.0% | 51.3% |
-| Video hidden | 49.6% | 49.9% | 50.1% |
+| Sound and video | – | 49.9% | **75.8%** (74.2–77.3) |
+| Scene audio muted | – | 50.0% | 50.9% |
+| Video hidden | 49.6% | 49.9% | 50.2% |
 
 Chance is 50%.
 
@@ -74,9 +76,14 @@ all three models:
   cost of video, about 12% more per tick than original D2, not deployed speed. With the
   optimized runner on one H100, step 9,000 took a median 54 ms per tick and step 3,000 ran
   the 128 clips at a real-time factor of 0.74 (RESULTS.md).
-- **Not measured for step 3,000:** reply delay on Full-Duplex-Bench (step 9,000: 342 ms
-  after an ordinary turn, 273 ms after an interruption), per-tick times on the optimized
-  runner, and the delay a live user would see.
+- **Step 9,000's per-tick time stands for step 3,000.** The two have the same architecture,
+  size and inputs per tick; only the weights differ, which does not change the computation
+  per tick. On the same runner they took 228 and 232 ms per tick. A matched H100 run of
+  original D2 and step 3,000 is queued to measure the cost of video at deployed speed.
+- **Reply delay does not carry over.** It depends on when the model decides to reply, which
+  the new training data changed. Not yet measured for step 3,000: reply delay on
+  Full-Duplex-Bench (step 9,000: 342 ms after an ordinary turn, 273 ms after an
+  interruption) and the delay a live user would see.
 
 ## Comparison with other models
 
@@ -90,7 +97,7 @@ all three models:
 
 | Model | Kind | AVQA accuracy | Trained on AVQA |
 |---|---|---:|---|
-| **D2-Omni step 3,000 (ours)** | Full-duplex, spoken question | **91.2%** | Yes |
+| **D2-Omni step 3,000 (ours)** | Full-duplex, spoken question | **91.0%** | Yes |
 | Original D2 (ours, audio only, choice letter) | Full-duplex, spoken question | 76.9% | No |
 | SFFL on Qwen3-Omni | Audiovisual LLM | 92.31% | In-domain data |
 | Qwen3-Omni Thinking | Audiovisual LLM | 90.79% | Not stated |
@@ -116,17 +123,17 @@ all three models:
 ## What this shows
 
 - **Step 3,000 is better than audio alone.** Full input beats no video on the same
-  questions by 443 answers against 66 (p < 10⁻⁶⁰).
-- **It is better than video alone.** Full input beats muted scene audio by 93 against 34
-  (p < 10⁻⁶).
+  questions by 517 answers against 79 (p < 10⁻⁷⁰).
+- **It is better than video alone.** Full input beats muted scene audio by 114 against 42
+  (p < 10⁻⁸).
 - **The gain over original D2 comes from the video.** Without video, step 3,000 picks the
-  right letter as often as original D2 (76.2% against 76.8%, p = 0.50). With video it
-  reaches 91.2%.
-- **It compares sound and picture.** Matching is 75.5% with both inputs and at chance
+  right letter as often as original D2 (76.2% against 76.9%, 211 against 231 questions,
+  p = 0.37). With video it reaches 91.0%.
+- **It compares sound and picture.** Matching is 75.8% with both inputs and at chance
   with either removed.
 - **Step 3,000 waits for the whole question.** Step 9,000 and original D2 start to respond
   during a long pause about 2 seconds into the spoken question, before the options, on
-  more than a quarter of the questions; step 3,000 did so once.
+  more than a quarter of the questions; step 3,000 did so on at most 0.1%.
 - **Step 9,000 inherited the early response from original D2.** Of the questions where
   step 9,000 responds early, 95% are questions where original D2 also does, almost always
   at the same moment (701 of 770 within 0.25 seconds). Step 9,000's training did not remove
