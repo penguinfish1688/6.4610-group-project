@@ -279,14 +279,18 @@ def picture_over_sound():
         audio = sum(f == answers[model, "padding"][i]["choice"] for f, i in zip(full, disagree))
         rows.append((video, audio, len(disagree) - video - audio, len(disagree)))
         labels.append(f"{NAME[model]}\n({len(disagree)} questions)")
+    # Picture and sound are inputs, not models, so their hues (plum, gold) stay clear of the
+    # model colours. Checked with the dataviz palette validator (light mode, passes).
+    picture, sound, neither = "#8d2d7d", "#d5b02d", RULE
     for y, (video, audio, other, total) in enumerate(rows):
         left = 0
-        for count, colour in ((video, "#4d4d4d"), (audio, "#b3b3b3"), (other, "#ffffff")):
+        for count, colour, text in ((video, picture, "white"), (audio, sound, INK),
+                                    (other, neither, INK)):
             share = 100 * count / total
             ax.barh(y, share, left=left, height=0.55, color=colour, edgecolor="white", lw=1)
             if share > 8:
                 ax.text(left + share / 2, y, f"{share:.0f}%", ha="center", va="center",
-                        fontsize=6.8, color="white" if colour == "#4d4d4d" else INK)
+                        fontsize=6.8, color=text)
             left += share
     ax.set_yticks([0, 1], labels)
     ax.invert_yaxis()
@@ -294,11 +298,9 @@ def picture_over_sound():
     ax.set_xticks([0, 25, 50, 75, 100], ["0", "25", "50", "75", "100%"])
     ax.tick_params(axis="y", length=0)
     ax.spines["left"].set_visible(False)
-    ax.set_title("When sound alone and picture alone give different answers,\n"
-                 "the answer with both follows", loc="left", fontsize=7.2, color=INK)
-    handles = [Rectangle((0, 0), 1, 1, fc="#4d4d4d"), Rectangle((0, 0), 1, 1, fc="#b3b3b3")]
-    ax.legend(handles, ["the picture-only answer", "the sound-only answer"],
-              loc="upper center", frameon=False, ncol=2, bbox_to_anchor=(0.4, -0.3),
+    handles = [Rectangle((0, 0), 1, 1, fc=colour) for colour in (picture, sound, neither)]
+    ax.legend(handles, ["the picture-only answer", "the sound-only answer", "neither"],
+              loc="upper center", frameon=False, ncol=3, bbox_to_anchor=(0.4, -0.3),
               handlelength=1.0, columnspacing=1.2, borderaxespad=0.0)
     save(fig, "picture_over_sound")
 
