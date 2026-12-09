@@ -16,7 +16,8 @@ data they use is in `data/`.
 | `example_success` | page | Lionesses: v2 is right only with both inputs (tiger from either input alone, lion from both). |
 | `example_failure` | page | A dim lion behind bars: the sound alone gives lion, adding the picture changes v2's answer to tiger. |
 | `dailyomni_results` | column | Not made yet (needs `data/dailyomni_answers.csv.gz`). Same chart as `avqa_results` for the Daily-Omni questions; no wrong-video row. |
-| `fdb_results` | page | Not made yet (needs `data/fdb_scores.json`). Full-Duplex-Bench: share of interruptions answered, seconds to reply, and share of pauses the model talks over, for D2, v1 and v2 with 95% intervals. |
+| `fdb_results` | page | Full-Duplex-Bench: share of interruptions answered, milliseconds to reply, and share of the user's pauses the model talks over, for D2, v1 and v2 with 95% intervals. D2's pause panel uses 132 of 137 clips. |
+| `train_vs_heldout` | column | AVQA accuracy on training episodes (open circles) against held-out test questions (filled), with both inputs and with audio only. v1 is 17 points better on its training clips with audio only: it learned their sounds. |
 
 Notes for captions:
 
@@ -32,6 +33,10 @@ with the four letter scores), `data/avqa_test_questions.jsonl.gz` (question, opt
 answer, type, clip, question length), `data/examples/` (frames, scene sound and spoken
 question for the two examples, and one spoken answer by v2). `scripts/figures/collect_avqa.py`
 rebuilds the two data files from the ORCD runs (`--benchmark dailyomni` for Daily-Omni).
+`data/fdb/` holds each model's Full-Duplex-Bench `scores.json` and per-clip results
+(`scripts/evaluation/fdb.py score`), and v2's backchannel output.
+`data/train_avqa_counts.json` holds right and total answers on training episodes
+(`runs/train-*-avqa/summary.json` on ORCD).
 
 `PYTHONPATH=. python scripts/figures/benchmark_stats.py avqa_test` (or `dailyomni`) prints
 the numbers behind the charts as Markdown: accuracy with 95% Wilson intervals, exact

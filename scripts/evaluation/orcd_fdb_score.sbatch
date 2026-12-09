@@ -24,7 +24,13 @@ asr="$fdb/asr/bin/python"
 official="$fdb/official/v1_v1.5"
 export HF_HOME="$fdb/hf" PYTHONUNBUFFERED=1 OMP_NUM_THREADS=8
 # The official asr.py moves the model to the GPU; on a CPU node that call does nothing.
+# NeMo also stops on an empty word when it builds segment timestamps (seen on one of D2's
+# outputs); drop empty words there. Word timestamps, which FDB scores, are unchanged.
 on_any_device='import runpy, sys, torch
+from nemo.collections.asr.parts.submodules.rnnt_decoding import AbstractRNNTDecoding
+segments = AbstractRNNTDecoding._get_segment_offsets
+AbstractRNNTDecoding._get_segment_offsets = staticmethod(
+    lambda offsets, *args, **kwargs: segments([o for o in offsets if o["word"]], *args, **kwargs))
 if not torch.cuda.is_available():
     from nemo.core.classes.modelPT import ModelPT  # NeMo models override cuda() themselves.
     torch.nn.Module.cuda = ModelPT.cuda = lambda self, *args, **kwargs: self

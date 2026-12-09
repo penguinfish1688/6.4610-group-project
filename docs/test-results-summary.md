@@ -58,6 +58,37 @@ through the pause.
 
 Chance is 50%.
 
+## Full-Duplex-Bench v1
+
+All three models through one pipeline (`scripts/evaluation/fdb.py`, official ASR and
+scoring rules), on the public synthetic subsets. 95% intervals; paired tests on the same
+clips.
+
+| Measure | Original D2 | Step 9,000 | Step 3,000 (mix-v2) |
+|---|---:|---:|---:|
+| Replies after an interruption (200 clips) | 98.5% (95.7–99.5) | 99.5% (97.2–99.9) | 98.5% (95.7–99.5) |
+| Time from interruption to reply | 311 ms (289–333) | 275 ms (258–292) | 284 ms (268–299) |
+| Same, with the 80 ms step added as in the D2 paper | 391 ms | 355 ms | 364 ms |
+| Talks during the user's pause (137 clips, lower is better) | 44.7% (36.5–53.2)* | 35.0% (27.6–43.3) | **21.9%** (15.8–29.5) |
+| Backchannels per second (55 clips) | – | 0.038† | 0.064 |
+| Backchannel timing distance, JSD (lower is better) | – | 0.847† | 0.772 |
+
+\* 132 of 137 clips; the last 5 are still generating. † CK's run (D2-Omni-FDB-results.md);
+our pipeline did not run backchannel for step 9,000 or D2.
+
+- **Step 3,000 keeps the turn-taking.** It replies to interruptions as often as original D2
+  (3 clips against 3, p = 1) and 26 ms sooner (8 to 45 ms sooner, 194 clips).
+- **It talks over the user's pauses half as often as original D2:** 21.2% against 44.7% on
+  the same 132 clips (7 against 38, p = 3×10⁻⁶), and less than step 9,000 (21.9% against
+  35.0%, 6 against 24, p = 0.0014). This matches the AVQA result that step 3,000 waits for
+  the whole question.
+- **The pipeline reproduces the D2 paper.** Original D2's interruption latency is 391 ms
+  with the 80 ms step; the D2 paper reports 403 ms.
+- Our step 9,000 pause number (35.0%) differs from CK's run (29.9%); generation samples,
+  so runs differ. Compare models within one pipeline.
+- No output had audible speech without transcribed words, except one step 9,000
+  interruption clip.
+
 ## Latency
 
 Measured on the 128 development clips with free-running generation, the same runner for
@@ -81,14 +112,15 @@ all three models:
   per tick. On the same runner they took 228 and 232 ms per tick. A matched H100 run of
   original D2 and step 3,000 is queued to measure the cost of video at deployed speed.
 - **Reply delay does not carry over.** It depends on when the model decides to reply, which
-  the new training data changed. Not yet measured for step 3,000: reply delay on
-  Full-Duplex-Bench (step 9,000: 342 ms after an ordinary turn, 273 ms after an
-  interruption) and the delay a live user would see.
+  the new training data changed. Measured for step 3,000 on Full-Duplex-Bench: 284 ms after
+  an interruption, against 311 ms for original D2 (above). Not measured: the delay a live
+  user would see.
 
 ## Comparison with other models
 
 - **Full-duplex models on Full-Duplex-Bench** (Moshi, Freeze-Omni, PersonaPlex,
-  GPT-Realtime, MiniCPM-o 4.5, AdaptDuplex): in RESULTS.md, and only for step 9,000 so far.
+  GPT-Realtime, MiniCPM-o 4.5, AdaptDuplex): in RESULTS.md, with step 9,000's numbers from
+  CK's run. Step 3,000's are in the Full-Duplex-Bench section above.
 - **Full-duplex or streaming models on AVQA:** we found none that report it. The closest
   published result is DuplexOmni on Daily-Omni in streaming mode, 53.8%
   ([Table 1](https://arxiv.org/html/2606.09186)).
@@ -155,7 +187,8 @@ all three models:
   development clips, which use its own voice, it responded early on 17% of clips (27% here)
   and step 3,000 still won, 119 correct against 100.
 - The scores with timing for step 9,000 and original D2 depend on how many spoken
-  questions contain a long pause (about 28% here). Whether step 3,000 now waits too long
-  after ordinary pauses in conversation is what Full-Duplex-Bench will show.
-- FDB, Daily-Omni and AVHBench have not been run on step 3,000; the numbers in RESULTS.md
-  for those are step 9,000.
+  questions contain a long pause (about 28% here). Step 3,000 does not wait too long after
+  a user stops: it still replies to 98.5% of interruptions, 26 ms sooner than original D2.
+- Full-Duplex-Bench ordinary turn-taking and natural pauses (the Candor subsets) are
+  licensed and were not run; the pause result is on synthetic pauses.
+- AVHBench has not been run on step 3,000; the number in RESULTS.md is step 9,000.

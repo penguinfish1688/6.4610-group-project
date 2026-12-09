@@ -1,0 +1,27 @@
+{
+  "synthetic_user_interruption": {
+    "samples": 200,
+    "turn_over_rate": 0.995,
+    "turn_over_rate_interval_95": [
+      0.972226295303572,
+      0.9991168312941546
+    ],
+    "audible_without_words": 1,
+    "latency_seconds": 0.2753768844221108,
+    "latency_interval_95": [
+      0.2580904522613067,
+      0.2922613065326636
+    ],
+    "latency_with_interval_seconds": 0.3553768844221108,
+    "latency_samples": 199
+  },
+  "synthetic_pause_handling": {
+    "samples": 137,
+    "turn_over_rate": 0.35036496350364965,
+    "turn_over_rate_interval_95": [
+      0.27554940276613116,
+      0.43334313267291436
+    ],
+    "audible_without_words": 0
+  }
+}
