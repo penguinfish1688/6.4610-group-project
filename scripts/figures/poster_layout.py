@@ -32,6 +32,7 @@ MEASURE = {(False, False): "times.ttf", (True, False): "timesbd.ttf",
 INK, GREY, RED = "#1d1d1d", "#5c5c5c", "#a31f34"
 MODEL_COLOUR = {"v2": "#257de0", "v1": "#f47230", "D2": "#00b894"}  # as in the charts
 HEADING, BODY, NOTE = 52, 32, 26
+PREFIX = "g9"  # object IDs; Google's own layout IDs look like p11_i2, so avoid "p"
 GRAY_FILL, NEW_FILL, NEW_FILL_2 = "#e4e4e4", "#e6f0fc", "#c9ddf7"
 EMU = 914400
 SHEET_W, SHEET_H = 16, 12
@@ -91,7 +92,7 @@ class Sheet:
 
     def id(self, kind):
         self.count += 1
-        return f"g9_{self.row}{self.col}_{kind}{self.count}"  # p11_i2 etc. are layout IDs
+        return f"{PREFIX}_{self.row}{self.col}_{kind}{self.count}"
 
     def at(self, x, y):
         return self.col * SHEET_W + x, self.row * SHEET_H + y
@@ -162,6 +163,29 @@ class Sheet:
                     "fields": "shapeBackgroundFill.solidFill.color,outline.propertyState"}},
             ]
             self.text(markup, size, x=x + 0.25 + dot, width=width - 0.25 - dot, gap=0.02)
+
+    def placeholder(self, x, y, width, height, label):
+        shape = self.id("q")
+        self.requests += [
+            {"createShape": {"objectId": shape, "shapeType": "RECTANGLE",
+                             "elementProperties": box(*self.at(x, y), width, height)}},
+            {"updateShapeProperties": {"objectId": shape, "shapeProperties": {
+                "shapeBackgroundFill": {"propertyState": "NOT_RENDERED"},
+                "outline": {"outlineFill": {"solidFill": {"color": {"rgbColor": rgb("#9a9a9a")}}},
+                            "weight": {"magnitude": 2, "unit": "PT"}, "dashStyle": "DASH"},
+                "contentAlignment": "MIDDLE"},
+                "fields": "shapeBackgroundFill.propertyState,outline.outlineFill.solidFill.color,"
+                          "outline.weight,outline.dashStyle,contentAlignment"}},
+            {"insertText": {"objectId": shape, "text": label}},
+            {"updateTextStyle": {"objectId": shape, "textRange": {"type": "ALL"},
+                                 "style": {"fontFamily": FONT,
+                                           "fontSize": {"magnitude": 22, "unit": "PT"},
+                                           "foregroundColor": {"opaqueColor": {"rgbColor": rgb(GREY)}}},
+                                 "fields": "fontFamily,fontSize,foregroundColor"}},
+            {"updateParagraphStyle": {"objectId": shape, "textRange": {"type": "ALL"},
+                                      "style": {"alignment": "CENTER"}, "fields": "alignment"}},
+        ]
+        self.check(y + height, "placeholder")
 
     def numbers(self, items, size=110, label=30):
         """Big numbers side by side, each with a short label under it."""
@@ -295,17 +319,25 @@ MID = LEFT + WIDTH / 2  # split point for two-column sheets
 
 
 def title(s):
-    s.text("Toward a Low-Latency Multimodal Full-Duplex Model", 72, bold=True, colour=RED,
-           gap=0.25)
-    s.text("D2-Omni adds streaming video to the D2 full-duplex speech model", 36,
-           italic=True, gap=0.35)
-    s.text("Aidan Duncan, Arthur Ferencei, Cheng Kuang Chang, Emma Zheng", 32, gap=0.05)
-    s.text("MIT 6.4610, Fall 2026", 28, colour=GREY, gap=0.7)
+    s.text("Toward a Low-Latency Multimodal Full-Duplex Model", 64, bold=True, colour=RED,
+           gap=0.2)
+    s.text("D2-Omni adds streaming video to the D2 full-duplex speech model", 32,
+           italic=True, gap=0.25)
+    s.text("Aidan Duncan, Arthur Ferencei, Cheng Kuang Chang, Emma Zheng", 28, gap=0.0)
+    s.text("MIT 6.4610, Fall 2026", 26, colour=GREY, gap=0.45)
+    s.text("Problem: full-duplex speech models can’t see", 40, bold=True, gap=0.25)
     top = s.y
-    s.image("full_duplex", width=9.4)
-    s.text("Full-duplex models listen and speak at the same time, but hear only audio.\n"
-           "**Goal:** give D2 streaming video without slowing it down.", BODY, x=10.4,
-           width=RIGHT - 10.4, y=top + 0.3, space_below=24)
+    figure_bottom = s.image("full_duplex", width=7.2)
+    text_bottom = s.bullets([
+        "A spoken assistant that sees could discuss what is in front of the user, in "
+        "real time.",
+        "Full-duplex models (Moshi, D2) listen and speak at once, but hear only audio.",
+        "Systems that add video (MiniCPM-o 4.5, Realtime-Venus) process it continuously, "
+        "adding compute and latency.",
+    ], 26, x=8.1, width=RIGHT - 8.1, y=top - 0.1, space_below=10)
+    s.y = max(figure_bottom, text_bottom) + 0.3
+    s.text("**Our approach:** add Qwen3-Omni’s pretrained vision encoder to low-latency D2 "
+           "instead of training a new model, and keep D2’s real-time turn-taking.", 28)
 
 
 def method(s):
@@ -322,12 +354,16 @@ def key_results(s):
     s.numbers([("+15", "points on held-out AVQA\nwith video (76% → 91%)"),
                ("76%", "sound–video matching\n(chance: 50%)"),
                ("½", "as many interruptions\nas D2")])
-    s.text("Limitations", 40, bold=True, gap=0.1)
+    top, qr = s.y, 2.9
+    s.text("Limitations", 40, bold=True, gap=0.1, width=WIDTH - qr - 0.4)
     s.bullets([
         "Daily-Omni (longer, open-ended videos): 48%, partial run",
         "One 128×96 image per second; not yet tested live",
         "One training run per recipe",
-    ], 28, space_below=8, gap=0.35)
+    ], 26, space_below=8, gap=0.35, width=WIDTH - qr - 0.4)
+    s.placeholder(RIGHT - qr, top, qr, qr, "QR code\nfor the demo")
+    s.text("Demo", 28, bold=True, x=RIGHT - qr, width=qr, y=top + qr + 0.05, align="CENTER")
+    s.y = max(s.y, top + qr + 0.75)
     s.text("D2 (Chang et al. 2026) · Moshi (Défossez et al. 2024) · Qwen3-Omni (Xu et al. "
            "2025) · AVQA (Yang et al. 2022) · Full-Duplex-Bench (Lin et al. 2025) · "
            "MiniCPM-o 4.5 (Cui et al. 2026) · Realtime-Venus (Zhao et al. 2026)\n"
