@@ -85,9 +85,18 @@ def lines_needed(text, size, width, bold=False, italic=False):
 
 
 class Sheet:
-    def __init__(self, row, col, requests):
+    """One sheet of the grid, or with origin and size, any rectangle (a poster section)."""
+
+    def __init__(self, row, col, requests, *, origin=None, size=None):
         self.row, self.col, self.requests = row, col, requests
-        self.y = TOP
+        if size:
+            self.x0, self.y0 = origin
+            self.left, self.right, self.top, self.bottom = 0.0, size[0], 0.0, size[1]
+        else:
+            self.x0, self.y0 = col * SHEET_W, row * SHEET_H
+            self.left, self.right, self.top, self.bottom = LEFT, RIGHT, TOP, BOTTOM
+        self.width = self.right - self.left
+        self.y = self.top
         self.count = 0
 
     def id(self, kind):
@@ -95,17 +104,19 @@ class Sheet:
         return f"{PREFIX}_{self.row}{self.col}_{kind}{self.count}"
 
     def at(self, x, y):
-        return self.col * SHEET_W + x, self.row * SHEET_H + y
+        return self.x0 + x, self.y0 + y
 
     def check(self, bottom, what):
-        if bottom > BOTTOM + 1e-6:
+        if bottom > self.bottom + 1e-6:
             print(f"!! sheet {self.row + 1}-{self.col + 1}: {what} ends at {bottom:.2f} in "
-                  f"(limit {BOTTOM})", file=sys.stderr)
+                  f"(limit {self.bottom:.2f})", file=sys.stderr)
 
-    def text(self, markup, size, *, x=LEFT, width=WIDTH, y=None, colour=INK, bold=False,
+    def text(self, markup, size, *, x=None, width=None, y=None, colour=INK, bold=False,
              italic=False, bullets=None, space=0.0, gap=0.25, align=None, space_below=0):
         """A text box; markup uses **bold** and newlines between paragraphs. Returns its
         bottom edge and moves the sheet's cursor below it unless y is given."""
+        x = self.left if x is None else x
+        width = self.right - x if width is None else width
         text, bold_ranges = runs(markup)
         usable = width - 2 * INSET - (BULLET if bullets else 0)
         n = lines_needed(text, size, usable, bold=bold, italic=italic)
@@ -147,8 +158,10 @@ class Sheet:
     def heading(self, markup):
         return self.text(markup, HEADING, bold=True, gap=0.25)
 
-    def key(self, items, size=BODY, x=LEFT, width=WIDTH):
+    def key(self, items, size=BODY, x=None, width=None):
         """One line per model, each after a dot in the model's chart colour."""
+        x = self.left if x is None else x
+        width = self.right - x if width is None else width
         dot = size / 72 * 0.55
         for colour, markup in items:
             line = size * LINE / 72 + 0.16
@@ -189,10 +202,10 @@ class Sheet:
 
     def numbers(self, items, size=110, label=30):
         """Big numbers side by side, each with a short label under it."""
-        column = WIDTH / len(items)
+        column = self.width / len(items)
         top, bottom = self.y, self.y
         for k, (number, text) in enumerate(items):
-            x = LEFT + k * column
+            x = self.left + k * column
             under = self.text(number, size, bold=True, colour=RED, x=x, width=column - 0.2, y=top)
             bottom = max(bottom, self.text(text, label, x=x, width=column - 0.2, y=under - 0.1))
         self.y = bottom + 0.45
@@ -201,7 +214,8 @@ class Sheet:
         options.setdefault("space_below", 10)
         return self.text("\n".join(items), size, bullets="BULLET_DISC_CIRCLE_SQUARE", **options)
 
-    def image(self, name, *, width=None, height=None, x=LEFT, y=None, gap=0.3):
+    def image(self, name, *, width=None, height=None, x=None, y=None, gap=0.3):
+        x = self.left if x is None else x
         aspect = ASPECT[name]
         width = width or height * aspect
         height = width / aspect
@@ -218,9 +232,9 @@ class Sheet:
     def bar(self, segments, height):
         """A horizontal bar split by count, with each label inside its segment."""
         total = sum(count for count, _, _ in segments)
-        x = LEFT
+        x = self.left
         for count, label, fill in segments:
-            width = WIDTH * count / total
+            width = self.width * count / total
             shape = self.id("b")
             self.requests += [
                 {"createShape": {"objectId": shape, "shapeType": "RECTANGLE",
@@ -250,7 +264,7 @@ class Sheet:
         horizontal rules."""
         shape = self.id("tab")
         n_rows, n_cols = len(rows), len(rows[0])
-        x, y = self.at(LEFT, self.y)
+        x, y = self.at(self.left, self.y)
         self.requests.append({"createTable": {"objectId": shape, "rows": n_rows, "columns": n_cols,
                                               "elementProperties": box(x, y, sum(widths), n_rows * row_height)}})
         for c, width in enumerate(widths):
