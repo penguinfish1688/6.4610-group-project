@@ -15,10 +15,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import poster_layout as pl  # noqa: E402
 
 pl.SLIDE = "poster_main"
-pl.PREFIX = "fp"
+pl.PREFIX = "fq"
 pl.IMAGES = ("https://raw.githubusercontent.com/penguinfish1688/6.4610-group-project/"
-             "7a3220e2e0fe13d73f84be7fbebbd17184dc1774/docs/figures/poster/")
+             "7c4fe74b75ae8212a5c52780790f02fc216114b9/docs/figures/poster/")
 pl.ASPECT["example_failure"] = 3.457
+pl.ASPECT["picture_over_sound"] = 3.236  # v2 only
 
 W, H = 48.0, 36.0
 MARGIN, GAP = 0.8, 0.55
@@ -98,9 +99,10 @@ def method(s):
         "**New (blue):** Qwen3-Omni’s pretrained vision encoder turns one image per second "
         "into 12 tokens.",
         "**From D2:** the audio encoder, the Thinker, the Talker and the 80 ms loop.",
-        "**Training:** 288 conversations (117 AVQA, 108 sound–video matching, 63 spoken "
-        "chats); 3,000 updates on one H100, starting from D2.",
-    ], 30, x=figure + 0.5, y=top + 0.3, space_below=20)
+        "**Training:** 59 hours: 3,000 AVQA questions (24 h; 30% with video or sound "
+        "removed), 3,000 sound–video matching examples (22 h) and 63 spoken chats (13 h). "
+        "3,000 updates on one H100, starting from D2.",
+    ], 40, x=figure + 0.5, y=top + 0.3, space_below=24)
 
 
 def accuracy(s):
@@ -130,6 +132,8 @@ def inputs(s):
     s.text("**When the two disagree**", 30, x=half + 0.5, gap=0.0)
     s.text("its final answer follows:", 24, colour=pl.GREY, x=half + 0.5, gap=0.15)
     right = s.image("picture_over_sound", width=half, x=half + 0.5)
+    right = s.text("The picture alone is right 3× as often as the sound alone.", 28,
+                   x=half + 0.5, y=right + 0.3)
     s.y = max(left, right) + 0.45
     s.image("example_failure", width=s.width)
 
@@ -144,14 +148,14 @@ def conversation(s):
     top = s.y - 0.15
     s.image("early_responses", height=3.8, y=top)
     s.text("It waits for the whole question: D2 and v1 answer too early on 27–29% of "
-           "questions, v2 on 1 of 2,947.", 28, x=5.4, y=top + 0.2)
+           "questions, v2 on 1 of 2,947.", 30, x=5.4, y=top + 0.2)
 
 
 def key_results(s):
     section(s, 6, "Key results")
     s.numbers([("+15 points", "on held-out AVQA with video (76% → 91%)"),
                ("76%", "sound–video matching (chance: 50%)"),
-               ("½", "as many interruptions as D2")], size=80, label=26)
+               ("½", "as many interruptions as D2")], size=96, label=30)
 
 
 def limitations(s):
@@ -159,11 +163,11 @@ def limitations(s):
     s.bullets([
         "Daily-Omni (longer, open-ended videos): 48%, partial run",
         "One 128×96 image per second; not yet tested live",
-    ], 24, space_below=4, gap=0.15)
+    ], 28, space_below=4, gap=0.15)
     s.text("D2 (Chang et al. 2026) · Moshi (Défossez et al. 2024) · Qwen3-Omni (Xu et al. "
            "2025) · AVQA (Yang et al. 2022) · Full-Duplex-Bench (Lin et al. 2025) · "
            "MiniCPM-o 4.5 (Cui et al. 2026) · Realtime-Venus (Zhao et al. 2026) · "
-           "github.com/penguinfish1688/6.4610-group-project", 18, colour=pl.GREY)
+           "github.com/penguinfish1688/6.4610-group-project", 20, colour=pl.GREY)
 
 
 # (function, part, origin, size) in inches on the 48 x 36 in slide.
