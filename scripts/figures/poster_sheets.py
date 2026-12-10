@@ -10,9 +10,10 @@ sheets, each with a page of assembly instructions first and vector text kept:
 
 - poster-letter-borderless.pdf: for printers with borderless printing. The picture runs to
   every paper edge, so the sheets butt together with nothing to cut. 44 x 33 in.
-- poster-letter-trim.pdf: for any printer. Each sheet keeps a 0.3 in margin and repeats the
-  first 0.4 in of the sheets to its right and below. Cut the left and top margins off along
-  grey lines and lay each cut edge on its neighbour's grey line. 40 x 30 in.
+- poster-letter-cut.pdf: for any printer. Each sheet holds one 10.2 x 7.65 in piece of the
+  poster inside four grey cut lines, with the picture continuing 1/8 in past every line
+  (bleed), so a cut slightly outside a line shows picture rather than white. Cut every sheet
+  on its four lines and butt the pieces together. 40.8 x 30.6 in.
 """
 
 import argparse
@@ -44,10 +45,12 @@ RED = (0.64, 0.12, 0.2)
 # with half an inch of white above and below.
 BORDERLESS_SCALE = 44 / 48
 BORDERLESS_TOP = 0.5 * INCH
-# Trim: 0.3 in margins that any printer can print inside, a 0.4 in repeated strip.
-TRIM_SCALE = 40 / 48
-MARGIN = 0.3 * INCH
-OVERLAP = 0.4 * INCH
+# Cut: each piece is a quarter of the poster's width and height at 85% (10.2 x 7.65 in),
+# centred on the sheet, with 1/8 in of bleed. The bleed edge stays 0.27 in or more from the
+# paper edge, inside what home and office printers can print.
+CUT_SCALE = 0.85
+BLEED = INCH / 8
+CUT_LINE = (0.5, 0.5, 0.5)
 
 
 def original(spec):
@@ -107,25 +110,36 @@ def borderless_cells(poster):
             & poster.rect for r in range(ROWS) for c in range(COLUMNS)]
 
 
-def trim_sheet(out, poster, row, column):
+def cut_piece(poster):
+    """Where each sheet's piece sits on the paper: (left, top, width, height) in points."""
+    width = poster.rect.width / COLUMNS * CUT_SCALE
+    height = poster.rect.height / ROWS * CUT_SCALE
+    return (SHEET.width - width) / 2, (SHEET.height - height) / 2, width, height
+
+
+def cut_sheet(out, poster, row, column):
     page = out.new_page(width=SHEET.width, height=SHEET.height)
-    cell_w = poster.rect.width / COLUMNS * TRIM_SCALE
-    cell_h = poster.rect.height / ROWS * TRIM_SCALE
-    origin = pymupdf.Point(column * cell_w - MARGIN, row * cell_h - MARGIN)
-    visible = pymupdf.Rect(MARGIN, MARGIN, MARGIN + cell_w + OVERLAP, MARGIN + cell_h + OVERLAP)
-    place(page, poster, TRIM_SCALE, origin, visible)
-    # Cut lines through the whole sheet, just outside the picture so none of the line stays.
-    edge = MARGIN - 0.5
-    if column > 0:
-        page.draw_line((edge, 0), (edge, SHEET.height), color=GUIDE, width=0.5)
-    if row > 0:
-        page.draw_line((0, edge), (SHEET.width, edge), color=GUIDE, width=0.5)
-    # Name in the corner that the next sheets cover (only the bottom row's stays visible).
-    page.insert_text((MARGIN + cell_w + 4, MARGIN + cell_h + 20), f"{ROW_NAMES[row]}{column + 1}",
-                     fontsize=10, color=GUIDE)
+    left, top, width, height = cut_piece(poster)
+    origin = pymupdf.Point(column * width - left, row * height - top)
+    piece = pymupdf.Rect(left, top, left + width, top + height)
+    bleed = pymupdf.Rect(piece.x0 - BLEED, piece.y0 - BLEED, piece.x1 + BLEED, piece.y1 + BLEED)
+    place(page, poster, CUT_SCALE, origin, bleed)
+    # The sheet's name sits in the top bleed, which is cut off.
+    name = f"{ROW_NAMES[row]}{column + 1}"
+    text_w = pymupdf.get_text_length(name, fontname="hebo", fontsize=7)
+    label = pymupdf.Rect(SHEET.width / 2 - text_w / 2 - 3, bleed.y0,
+                         SHEET.width / 2 + text_w / 2 + 3, piece.y0 - 1.5)
+    page.draw_rect(label, color=None, fill=(1, 1, 1))
+    page.insert_text((label.x0 + 3, label.y1 - 1.5), name, fontsize=7, fontname="hebo",
+                     color=CUT_LINE)
+    # Cut lines on the piece's four edges, running through the whole sheet.
+    for x in (piece.x0, piece.x1):
+        page.draw_line((x, 0), (x, SHEET.height), color=CUT_LINE, width=0.35)
+    for y in (piece.y0, piece.y1):
+        page.draw_line((0, y), (SHEET.width, y), color=CUT_LINE, width=0.35)
 
 
-def trim_cells(poster):
+def cut_cells(poster):
     w, h = poster.rect.width / COLUMNS, poster.rect.height / ROWS
     return [pymupdf.Rect(c * w, r * h, (c + 1) * w, (r + 1) * h)
             for r in range(ROWS) for c in range(COLUMNS)]
@@ -173,22 +187,19 @@ BORDERLESS_STEPS = (
     "picture lines up. Tape the seams on the back, joining two sheets at a time.\n\n"
     "Finished size: 44 x 34 in (the poster is 44 x 33 in), which fits a 48 x 36 in board.\n\n"
     "If the printer cannot print borderless, it leaves about 0.2 in of white on every edge "
-    "and cuts content at the seams. Use poster-letter-trim.pdf instead.")
+    "and cuts content at the seams. Use poster-letter-cut.pdf instead.")
 
-TRIM_STEPS = (
+CUT_STEPS = (
     "1. Print pages 2-17 on US Letter, landscape, at Actual size (100%), not \"Fit to "
     "page\". Any printer works.\n\n"
-    "2. Lay the sheets out as in the picture: A1 at the top left, D4 at the bottom right. "
-    "Each sheet's name is in small grey type near its bottom-right corner.\n\n"
-    "3. Cut the white margin off along the thin grey line at the left edge of every sheet in "
-    "columns 2-4, and at the top edge of every sheet in rows B-D. Cutting slightly inside "
-    "the line is fine.\n\n"
-    "4. Join each row from left to right: lay the next sheet over the right edge of the "
-    "sheet before it and slide it until the picture lines up. The sheet underneath repeats "
-    "the first 0.4 in, so the seam shows no gap. Glue the hidden strip, or tape the seam on "
-    "the back.\n\n"
-    "5. Join the rows from top to bottom the same way.\n\n"
-    "Finished size: 40 x 30 in, which fits a 48 x 36 in board with a border.")
+    "2. Each sheet's name (A1 to D4) is in small grey type just above its top cut line. "
+    "Write it on the back before cutting, because the cut removes it.\n\n"
+    "3. Cut every sheet along its four thin grey lines. A paper trimmer, or a ruler and "
+    "craft knife, gives the straightest edges. The picture continues 1/8 in past each line, "
+    "so a cut slightly outside a line still shows picture, not white.\n\n"
+    "4. Lay the pieces face up as in the picture, A1 at the top left and D4 at the bottom "
+    "right, edges touching: no overlap and no gap. Tape the seams on the back.\n\n"
+    "Finished size: 40.8 x 30.6 in, which fits a 48 x 36 in board with a border.")
 
 
 def main():
@@ -209,8 +220,8 @@ def main():
     for name, title, cells, steps, draw in (
             ("borderless", "Poster on 16 borderless Letter sheets", borderless_cells(poster),
              BORDERLESS_STEPS, borderless_sheet),
-            ("trim", "Poster on 16 Letter sheets, any printer", trim_cells(poster),
-             TRIM_STEPS, trim_sheet)):
+            ("cut", "Poster on 16 Letter sheets: cut on the lines", cut_cells(poster),
+             CUT_STEPS, cut_sheet)):
         out = pymupdf.open()
         instructions(out, poster, title, cells, steps)
         for row in range(ROWS):
