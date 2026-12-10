@@ -329,9 +329,6 @@ def early_responses():
         ax.set_yticks([])
         ax.spines["left"].set_visible(False)
         ax.set_xlim(0, 25)
-    fig.text(0.0, -0.06, "Coloured: starts answering during the pause after the first "
-             "sentence,\n“Listen to the preceding audio.” Grey: starts after the "
-             "question and its options.", fontsize=6.3, color=INK2, va="top")
     axes[-1].set_xlabel("Seconds after the spoken question starts")
     save(fig, "early_responses")
 

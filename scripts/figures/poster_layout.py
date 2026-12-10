@@ -358,8 +358,9 @@ def method(s):
     s.image("architecture", width=13.8, gap=0.3)
     s.text("Blue is new: Qwen3-Omni’s pretrained vision encoder turns one image per second "
            "into 12 tokens. Everything else is D2.", BODY, gap=0.2)
-    s.text("Trained from D2 on 288 conversations (117 AVQA, 108 sound–video matching, 63 "
-           "speech chats): 3,000 updates on one H100.", NOTE, colour=GREY)
+    s.text("Trained from D2 on 59 hours: 3,000 AVQA questions (24 h; 30% with video or "
+           "sound removed), 3,000 sound–video matching examples (22 h) and 63 spoken chats "
+           "(13 h); 3,000 updates on one H100.", NOTE, colour=GREY)
 
 
 def key_results(s):
