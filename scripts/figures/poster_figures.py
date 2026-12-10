@@ -15,7 +15,7 @@ import make_figures as mf  # noqa: E402
 POSTER = mf.OUT / "poster"
 NAMES = ["full_duplex", "architecture", "conditions", "avqa_results", "picture_over_sound",
          "examples", "example_failure", "matching_results", "early_responses", "fdb_results",
-         "train_vs_heldout"]
+         "train_vs_heldout", "fdb_comparison"]
 
 
 def full_duplex():

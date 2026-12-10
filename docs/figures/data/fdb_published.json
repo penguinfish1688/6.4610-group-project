@@ -1,0 +1,11 @@
+{
+  "source": "Full-Duplex-Bench v1 results published by other systems. Moshi, Freeze-Omni, PersonaPlex and GPT-Realtime: Full-Duplex-Bench README, commit 3e799c45a045256f47d5f1c9cda90157e2d2ec9e (v1_v1.5/README.md). MiniCPM-o 4.5 and AdaptDuplex: Zhou et al., AdaptDuplex (arXiv:2609.29217), Table 1, the authors' own runs; latencies there are not hardware-matched. Values checked against both sources on 2026-12-09.",
+  "systems": {
+    "Moshi": {"synthetic_pause": 0.985, "interruption_reply": 1.000, "interruption_latency": 0.257},
+    "Freeze-Omni": {"synthetic_pause": 0.642, "interruption_reply": 0.867, "interruption_latency": 1.409},
+    "PersonaPlex": {"synthetic_pause": 0.584, "interruption_reply": 1.000, "interruption_latency": 0.400},
+    "GPT-Realtime": {"synthetic_pause": 0.010, "interruption_reply": 0.970, "interruption_latency": 1.500},
+    "MiniCPM-o 4.5": {"synthetic_pause": 0.270, "interruption_reply": 0.985, "interruption_latency": 1.408},
+    "AdaptDuplex": {"synthetic_pause": 0.128, "interruption_reply": 0.985, "interruption_latency": 0.131}
+  }
+}

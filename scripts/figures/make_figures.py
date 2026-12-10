@@ -228,6 +228,49 @@ def fdb_results():
     save(fig, "fdb_results")
 
 
+def fdb_comparison():
+    """Full-Duplex-Bench v1 against other full-duplex systems: how often each talks during the
+    user's pause (synthetic pauses) against its delay in replying to an interruption. Other
+    systems are published numbers; ours are measured with the official scoring."""
+    published = json.loads((DATA / "fdb_published.json").read_text())["systems"]
+    ours = {model: json.loads((DATA / f"fdb/{run}-scores.json").read_text())
+            for model, run in FDB_RUNS.items() if model in ("v2", "D2")}
+    fig, ax = plt.subplots(figsize=(COLUMN, 2.25))
+    nudge = {"Moshi": (6, -3), "Freeze-Omni": (-6, 5), "PersonaPlex": (6, 3),
+             "GPT-Realtime": (-6, 5), "MiniCPM-o 4.5": (-6, 5), "AdaptDuplex": (6, 3)}
+    for name, row in published.items():
+        x, y = 1000 * row["interruption_latency"], 100 * row["synthetic_pause"]
+        ax.plot(x, y, "o", ms=4.2, color="#9a9a9a", mec="white", mew=0.6, zorder=3)
+        dx, dy = nudge[name]
+        ax.annotate(name, (x, y), xytext=(dx, dy), textcoords="offset points", fontsize=6.3,
+                    color=INK2, ha="left" if dx > 0 else "right", va="center")
+    points = {}
+    for model, scores in ours.items():
+        x = 1000 * scores["synthetic_user_interruption"]["latency_seconds"]
+        y = 100 * scores["synthetic_pause_handling"]["turn_over_rate"]
+        points[model] = (x, y)
+        ax.plot(x, y, "o", ms=5.2, color=COLOR[model], mec="white", mew=0.7, zorder=4)
+        ax.annotate(NAME[model], (x, y), xytext=(6, 0), textcoords="offset points",
+                    fontsize=6.8, color=INK, fontweight="bold" if model == "v2" else "normal",
+                    ha="left", va="center")
+    ax.annotate("", xy=points["v2"], xytext=points["D2"],
+                arrowprops=dict(arrowstyle="-|>", color=COLOR["v2"], lw=0.8,
+                                shrinkA=4, shrinkB=4, mutation_scale=7))
+    ax.set_xscale("log")
+    ax.set_xlim(100, 2200)
+    ax.set_xticks([100, 200, 500, 1000, 2000], ["100", "200", "500", "1,000", "2,000"])
+    ax.minorticks_off()
+    ax.set_ylim(-4, 104)
+    ax.set_yticks([0, 25, 50, 75, 100], ["0", "25", "50", "75", "100%"])
+    ax.set_xlabel("Reply delay after an interruption (ms)")
+    ax.set_ylabel("Talks during the user's pause")
+    ax.grid(color=RULE, lw=0.5)
+    ax.set_axisbelow(True)
+    ax.text(0.02, 0.03, "lower left is better", transform=ax.transAxes, fontsize=6.3, color=INK2,
+            ha="left", va="bottom")
+    save(fig, "fdb_comparison")
+
+
 def train_vs_heldout():
     """AVQA accuracy on training episodes against held-out test questions, by model and input."""
     train = json.loads((DATA / "train_avqa_counts.json").read_text())  # {model: {cond: [r, n]}}
@@ -725,7 +768,8 @@ FIGURES = dict(architecture=architecture, conditions=conditions, avqa_results=av
 LATER = dict(dailyomni_results=(dailyomni_results, "dailyomni_answers.csv.gz"),
              fdb_results=(fdb_results, "fdb/mixv2-scores.json"),
              train_vs_heldout=(train_vs_heldout, "train_avqa_counts.json"),
-             matching_results=(matching_results, "matching_test.json"))
+             matching_results=(matching_results, "matching_test.json"),
+             fdb_comparison=(fdb_comparison, "fdb_published.json"))
 
 
 def main():
