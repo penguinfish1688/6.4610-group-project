@@ -1,22 +1,22 @@
-# Poster on A4 sheets
+# Poster print files
 
-| File | Pages | Size when the sheets touch |
+| File | What it is | Finished size |
 |---|---|---|
-| `poster-a4-6-sheets.pdf` | The complete poster: 3 columns × 2 rows | 35 × 16.5 in |
-| `poster-a4-8-sheets.pdf` | Adds two test examples and early answers below the first two columns | 35 × 25 in, bottom-right corner empty |
-| `poster-a4-9-sheets.pdf` | Also adds v1 memorization (bottom right, the least important sheet) | 35 × 25 in |
+| `poster-48x36.pdf` | The whole poster on one page, with full-resolution figures. Send this to a large-format printer (print at 36 × 48 in; the printer's roll is 42 in wide). | 48 × 36 in |
+| `poster-letter-borderless.pdf` | 16 US Letter sheets (4 × 4) whose picture runs to every paper edge. Needs a printer with borderless printing; the sheets butt together with nothing to cut. | 44 × 34 in |
+| `poster-letter-trim.pdf` | 16 US Letter sheets for any printer. Cut the left or top margin off along a grey line and lay each sheet over the 0.4 in strip its neighbour repeats. | 40 × 30 in |
 
-The Key results sheet (top right) has a dashed box for the demo QR code: paste the QR image
-over it in Google Slides and delete the box.
+Page 1 of each Letter file explains how to put it together and has a 2-inch bar to check that
+the printer did not rescale. Print at Actual size (100%), never "Fit to page".
 
-Print on A4 landscape at actual size (100%, not "fit"). Each page has its row and column
-in small grey type at the bottom right.
+Source: the slide `poster_main` (slide 2) of the Google Slides file "6.4610 Project Poster";
+slide 1 is the original poster. After editing the slide, download the deck as PDF and run
 
-Source: slide 2 of the Google Slides file "6.4610 Project Poster" (slide 1 is the earlier
-version). The slide is 48 × 36 in, a 3 × 3 grid of 16 × 12 in sheets, so nothing crosses a
-paper edge. After editing it, download it as PDF and run
+    python scripts/figures/poster_sheets.py "6.4610 Project Poster.pdf"
 
-    python scripts/figures/poster_sheets.py poster.pdf --sheets 6   # or 8, 9
+Google's PDF export shrinks pictures to 2,048 pixels wide, so the script swaps the
+full-resolution figures back in from git. If you change a figure on the slide, update
+`ORIGINALS` in the script to the commit in the new image's URL.
 
-`scripts/figures/poster_layout.py` holds the slide's text and layout and writes the Google
+`scripts/figures/poster_free.py` holds the slide's layout and text and writes the Google
 Slides requests that built it; `scripts/figures/poster_figures.py` renders its figures.

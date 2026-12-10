@@ -1,9 +1,8 @@
 """Lay out the poster and write the Google Slides requests that build it.
 
-The poster is one 48 x 36 in Google Slides page, cut into a 3 x 3 grid of 16 x 12 in sheets.
-Each sheet prints on one A4 landscape page at 69% (poster_sheets.py), so no figure or
-sentence crosses a paper edge. Sheets read left to right, top to bottom. The top two rows
-are the complete poster (6 sheets); the bottom row adds detail when 9 sheets fit.
+This built the first draft: a 48 x 36 in slide cut into a 3 x 3 grid of 16 x 12 in sheets,
+one per A4 page. That slide has since been deleted from the deck. The final poster is built
+by poster_free.py, which uses the Sheet helper and Slides request code defined here.
 
     python scripts/figures/poster_layout.py OUTPUT_DIR
 
