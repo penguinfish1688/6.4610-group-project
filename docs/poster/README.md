@@ -4,7 +4,7 @@
 |---|---|---|
 | `poster-48x36.pdf` | The whole poster on one page, with full-resolution figures. Send this to a large-format printer (print at 36 × 48 in; the printer's roll is 42 in wide). | 48 × 36 in |
 | `poster-letter-borderless.pdf` | 16 US Letter sheets (4 × 4) whose picture runs to every paper edge. Needs a printer with borderless printing; the sheets butt together with nothing to cut. | 44 × 34 in |
-| `poster-letter-trim.pdf` | 16 US Letter sheets for any printer. Cut the left or top margin off along a grey line and lay each sheet over the 0.4 in strip its neighbour repeats. | 40 × 30 in |
+| `poster-letter-cut.pdf` | 16 US Letter sheets for any printer. Cut every sheet on its four grey lines and butt the pieces together. The picture runs 1/8 in past each line, so a cut slightly outside a line shows picture, not white. | 40.8 × 30.6 in |
 
 Page 1 of each Letter file explains how to put it together and has a 2-inch bar to check that
 the printer did not rescale. Print at Actual size (100%), never "Fit to page".
