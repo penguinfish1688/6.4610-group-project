@@ -15,11 +15,13 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import poster_layout as pl  # noqa: E402
 
 pl.SLIDE = "poster_main"
-pl.PREFIX = "fq"
+pl.PREFIX = "fr"
 pl.IMAGES = ("https://raw.githubusercontent.com/penguinfish1688/6.4610-group-project/"
-             "7c4fe74b75ae8212a5c52780790f02fc216114b9/docs/figures/poster/")
+             "7f2d90785d44a74a99b3633e79e165083cf215f9/docs/figures/poster/")
 pl.ASPECT["example_failure"] = 3.457
 pl.ASPECT["picture_over_sound"] = 3.236  # v2 only
+pl.ASPECT["early_responses"] = 1.21  # no caption
+pl.ASPECT["fdb_comparison"] = 1.375
 
 W, H = 48.0, 36.0
 MARGIN, GAP = 0.8, 0.55
@@ -140,12 +142,18 @@ def inputs(s):
 
 def conversation(s):
     section(s, 5, "Turn-taking kept at little cost")
-    s.text("Full-Duplex-Bench (Lin et al. 2025): timing in spoken conversations", SMALL,
+    s.text("Full-Duplex-Bench v1: v2 answers 98.5% of interruptions, as D2 does. Other "
+           "systems as published; their delays are not hardware-matched.", 24,
            colour=pl.GREY, gap=0.15)
-    s.image("fdb_results", width=s.width, gap=0.4)
-    s.numbers([("+12%", "compute per 80 ms step vs D2"),
-               ("0.74 s", "compute per second of input, one H100")], size=80, label=24)
-    top = s.y - 0.15
+    top = s.y
+    chart = s.image("fdb_comparison", height=5.4)
+    x = 8.1
+    s.y = top + 0.3
+    for number, label in (("+12%", "compute per 80 ms step vs D2"),
+                          ("0.74 s", "compute per second of input, one H100")):
+        s.text(number, 80, bold=True, colour=pl.RED, x=x, gap=0.0)
+        s.text(label, 26, x=x, gap=0.4)
+    top = max(s.y, chart) + 0.1
     s.image("early_responses", height=3.8, y=top)
     s.text("It waits for the whole question: D2 and v1 answer too early on 27–29% of "
            "questions, v2 on 1 of 2,947.", 30, x=5.4, y=top + 0.2)
