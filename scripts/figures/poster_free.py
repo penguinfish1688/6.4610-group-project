@@ -17,7 +17,7 @@ import poster_layout as pl  # noqa: E402
 pl.SLIDE = "poster_main"
 pl.PREFIX = "fr"
 pl.IMAGES = ("https://raw.githubusercontent.com/penguinfish1688/6.4610-group-project/"
-             "7f2d90785d44a74a99b3633e79e165083cf215f9/docs/figures/poster/")
+             "4afe2976c141e6b640769a4025be4872aa00efa9/docs/figures/poster/")
 pl.ASPECT["example_failure"] = 3.457
 pl.ASPECT["picture_over_sound"] = 3.236  # v2 only
 pl.ASPECT["early_responses"] = 1.21  # no caption
@@ -142,7 +142,7 @@ def inputs(s):
 
 def conversation(s):
     section(s, 5, "Turn-taking kept at little cost")
-    s.text("Full-Duplex-Bench v1: v2 answers 98.5% of interruptions, as D2 does. Other "
+    s.text("Full-Duplex-Bench v1: v2 answers 97% of interruptions (D2: 98.5%). Other "
            "systems as published; their delays are not hardware-matched.", 24,
            colour=pl.GREY, gap=0.15)
     top = s.y
@@ -163,13 +163,13 @@ def key_results(s):
     section(s, 6, "Key results")
     s.numbers([("+15 points", "on held-out AVQA with video (76% → 91%)"),
                ("76%", "sound–video matching (chance: 50%)"),
-               ("½", "as many interruptions as D2")], size=96, label=30)
+               ("12%", "talks during user pauses (D2: 45%)")], size=96, label=30)
 
 
 def limitations(s):
     section(s, 7, "Limitations")
     s.bullets([
-        "Daily-Omni (longer, open-ended videos): 48%, partial run",
+        "AVQA is mostly answerable from video alone (88.6%)",
         "One 128×96 image per second; not yet tested live",
     ], 28, space_below=4, gap=0.15)
     s.text("D2 (Chang et al. 2026) · Moshi (Défossez et al. 2024) · Qwen3-Omni (Xu et al. "
