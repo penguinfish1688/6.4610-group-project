@@ -231,8 +231,8 @@ def fdb_results():
 def fdb_comparison():
     """Full-Duplex-Bench v1 against other full-duplex systems: how often each talks during the
     user's pause (synthetic pauses) against its delay in replying to an interruption. Other
-    systems are published numbers; D2 is our run with the official scoring. v2 uses the
-    report's Table 2 run when fdb_published.json has it, otherwise our run."""
+    systems are published numbers; D2 is our BF16 run with the official scoring. v2 uses the
+    report's Table 2 run (int8 experts) when fdb_published.json has it, otherwise our BF16 run."""
     data = json.loads((DATA / "fdb_published.json").read_text())
     published = data["systems"]
     ours = {model: json.loads((DATA / f"fdb/{run}-scores.json").read_text())
@@ -613,7 +613,8 @@ def conditions():
     ax.text(answer + 1.3, 0, "C. lion", ha="center", va="center", fontsize=6.5, color="white")
     ax.text(clip + question / 2, 1.5, "“What animal makes a sound in the video? "
             "Choices: A. cheetah … D. chimpanzee”", ha="center", va="center",
-            fontsize=5.8, color=INK2, style="italic")
+            fontsize=5.8, color=INK2, style="italic",
+            bbox=dict(fc="white", ec="none", pad=0.6), zorder=4)
     for x, text in ((clip, "clip ends"), (clip + question, "question ends")):
         ax.axvline(x, color=INK2, lw=0.5, ls=(0, (2, 2)))
         ax.text(x, -0.75, text, ha="center", va="top", fontsize=6.3, color=INK2)
@@ -624,20 +625,19 @@ def conditions():
 
     # Key: what each condition keeps (solid), removes (empty) or replaces (hatched).
     key = fig.add_axes([0.69, 0.06, 0.31, 0.86])
-    key.set_xlim(0, 10), key.set_ylim(5.9, -1.3)
+    key.set_xlim(0, 9), key.set_ylim(5.9, -1.3)
     key.set_axis_off()
-    columns = [("video", 4.35), ("sound", 5.95), ("question", 7.55)]
+    columns = [("video", 4.6), ("sound", 6.3), ("question", 8.0)]
     for name, x in columns:
         key.text(x, -0.55, name, ha="center", va="bottom", fontsize=6.1, color=INK2)
-    key.text(9.3, -0.55, "v2", ha="center", va="bottom", fontsize=6.1, color=INK2)
     rows = [("correct", "Audio + video", ("on", "on", "on")),
             ("scene_audio_muted", "Video only", ("on", "off", "on")),
             ("padding", "Audio only", ("off", "on", "on")),
             ("neither", "Neither", ("off", "off", "on")),
             ("mismatched", "Audio + wrong video", ("other", "on", "on"))]
-    for r, (condition, label, state) in enumerate(rows):
+    for r, (_, label, state) in enumerate(rows):
         y = r * 1.12
-        key.text(3.7, y, label, ha="right", va="center", fontsize=6.8, color=INK)
+        key.text(3.9, y, label, ha="right", va="center", fontsize=6.8, color=INK)
         for (_, x), value in zip(columns, state):
             box = dict(xy=(x - 0.42, y - 0.32), width=0.84, height=0.64, lw=0.6)
             if value == "on":
@@ -646,9 +646,6 @@ def conditions():
                 key.add_patch(Rectangle(**box, fc="white", ec="#9a9a9a", ls=(0, (1.5, 1))))
             else:
                 key.add_patch(Rectangle(**box, fc="white", ec="#5a5a5a", hatch="//////"))
-        value, _, _ = accuracy(list(answers["v2", condition].values()))
-        key.text(9.3, y, f"{100 * value:.1f}%", ha="center", va="center", fontsize=6.8,
-                 color=INK)
     key.text(0.0, 5.75, "solid: kept   dashed: removed   hatched: another clip's video",
              fontsize=5.8, color=INK2, va="center")
     save(fig, "conditions")

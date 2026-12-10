@@ -8,7 +8,7 @@ data they use is in `data/`.
 | File | Width | What it shows |
 |---|---|---|
 | `architecture` | page | (a) What D2-Omni does: microphone and camera in, a decision every 80 ms, speech out, its own speech fed back. Blue parts are new in D2-Omni. (b) How user audio, own speech, video and the last word share each 80 ms step; 12 video tokens per image, one empty slot every 2 s. Uses a real test clip and a real spoken answer by v2. |
-| `conditions` | page | One test episode on a timeline (frames, scene sound, spoken question, answer) and what each input condition keeps, removes or replaces, with v2's accuracy. |
+| `conditions` | page | One test episode on a timeline (frames, scene sound, spoken question, answer) and what each input condition keeps, removes or replaces (accuracy is in Table 1, so not repeated here). |
 | `avqa_results` | column | Accuracy on the 2,947 held-out AVQA test questions by input condition for original D2, v1 and v2, with 95% intervals. Choice letter, timing ignored. |
 | `early_responses` | column | When each model starts to answer, from the start of the spoken question. D2 and v1 answer during the pause after the first sentence on 27–29% of questions; v2 waits. |
 | `picture_over_sound` | column | When sound alone and picture alone give different answers, the full-input answer follows the picture 80% of the time (v2). |

@@ -33,7 +33,7 @@
     }
   },
   "d2_omni_v2_report": {
-    "note": "D2-Omni v2 as given in the report's Table 2 (a full Full-Duplex-Bench v1 run with the Candor subsets, 727 recordings). Used in fdb_comparison in place of our run (synthetic pause 0.219, interruption 0.985 / 0.2839 s) until the run is confirmed.",
+    "note": "D2-Omni v2 as given in the report's Table 2: CK's full Full-Duplex-Bench v1 run (727 recordings, Candor subsets included) with the MoE experts in int8, the configuration the report and poster use (decided 2026-12-09). Our full-precision BF16 run gave synthetic pause 0.219 and interruption 0.985 / 0.2839 s. The D2 point in fdb_comparison is still our BF16 run.",
     "synthetic_pause": 0.124,
     "interruption_reply": 0.97,
     "interruption_latency": 0.283
