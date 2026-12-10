@@ -267,40 +267,34 @@ def train_vs_heldout():
 def picture_over_sound():
     """When sound alone and picture alone give different answers, which one does v2 keep?"""
     answers, questions = load_answers()
-    fig, ax = plt.subplots(figsize=(COLUMN, 1.25))
-    labels, rows = [], []
-    for model in ("v2", "v1"):
-        disagree = [i for i in questions
-                    if answers[model, "padding"][i]["choice"]
-                    != answers[model, "scene_audio_muted"][i]["choice"]]
-        full = [answers[model, "correct"][i]["choice"] for i in disagree]
-        video = sum(f == answers[model, "scene_audio_muted"][i]["choice"]
-                    for f, i in zip(full, disagree))
-        audio = sum(f == answers[model, "padding"][i]["choice"] for f, i in zip(full, disagree))
-        rows.append((video, audio, len(disagree) - video - audio, len(disagree)))
-        labels.append(f"{NAME[model]}\n({len(disagree)} questions)")
+    fig, ax = plt.subplots(figsize=(COLUMN, 0.6))
+    sound_only, picture_only = answers["v2", "padding"], answers["v2", "scene_audio_muted"]
+    disagree = [i for i in questions if sound_only[i]["choice"] != picture_only[i]["choice"]]
+    full = [answers["v2", "correct"][i]["choice"] for i in disagree]
+    video = sum(f == picture_only[i]["choice"] for f, i in zip(full, disagree))
+    audio = sum(f == sound_only[i]["choice"] for f, i in zip(full, disagree))
+    other = len(disagree) - video - audio
     # Picture and sound are inputs, not models, so their hues (plum, gold) stay clear of the
     # model colours. Checked with the dataviz palette validator (light mode, passes).
     picture, sound, neither = "#8d2d7d", "#d5b02d", RULE
-    for y, (video, audio, other, total) in enumerate(rows):
-        left = 0
-        for count, colour, text in ((video, picture, "white"), (audio, sound, INK),
-                                    (other, neither, INK)):
-            share = 100 * count / total
-            ax.barh(y, share, left=left, height=0.55, color=colour, edgecolor="white", lw=1)
-            if share > 8:
-                ax.text(left + share / 2, y, f"{share:.0f}%", ha="center", va="center",
-                        fontsize=6.8, color=text)
-            left += share
-    ax.set_yticks([0, 1], labels)
-    ax.invert_yaxis()
+    left = 0
+    for count, colour, text in ((video, picture, "white"), (audio, sound, INK),
+                                (other, neither, INK)):
+        share = 100 * count / len(disagree)
+        ax.barh(0, share, left=left, height=0.55, color=colour, edgecolor="white", lw=1)
+        if share > 8:
+            ax.text(left + share / 2, 0, f"{share:.0f}%", ha="center", va="center",
+                    fontsize=6.8, color=text)
+        left += share
+    ax.set_yticks([0], [f"{NAME['v2']}\n({len(disagree)} questions)"])
+    ax.set_ylim(-0.4, 0.4)
     ax.set_xlim(0, 100)
     ax.set_xticks([0, 25, 50, 75, 100], ["0", "25", "50", "75", "100%"])
     ax.tick_params(axis="y", length=0)
     ax.spines["left"].set_visible(False)
     handles = [Rectangle((0, 0), 1, 1, fc=colour) for colour in (picture, sound, neither)]
     ax.legend(handles, ["the picture-only answer", "the sound-only answer", "neither"],
-              loc="upper center", frameon=False, ncol=3, bbox_to_anchor=(0.4, -0.3),
+              loc="upper center", frameon=False, ncol=3, bbox_to_anchor=(0.4, -0.63),
               handlelength=1.0, columnspacing=1.2, borderaxespad=0.0)
     save(fig, "picture_over_sound")
 
