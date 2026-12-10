@@ -19,6 +19,7 @@ data they use is in `data/`.
 | `dailyomni_results` | column | Not made yet (needs `data/dailyomni_answers.csv.gz`). Same chart as `avqa_results` for the Daily-Omni questions; no wrong-video row. |
 | `fdb_results` | page | Full-Duplex-Bench: share of interruptions answered, milliseconds to reply, and share of the user's pauses the model talks over, for D2, v1 and v2 with 95% intervals. D2's pause panel uses 132 of 137 clips. |
 | `matching_results` | column | Sound–video matching on 2,943 held-out episodes by input condition, chance at 50%: v2 75.8% with both inputs, about 50% when either is removed; v1 and D2 at chance. From `data/matching_test.json` (rounded percentages). |
+| `fdb_comparison` | column | Full-Duplex-Bench v1 against other full-duplex systems: share of synthetic pauses the model talks over against reply delay after an interruption. Other systems are published numbers (`data/fdb_published.json`, with sources); D2 and v2 are our runs. The arrow shows D2 to v2. Latencies are not hardware-matched. |
 | `train_vs_heldout` | column | AVQA accuracy on training episodes (open circles) against held-out test questions (filled), with both inputs and with audio only. v1 is 17 points better on its training clips with audio only: it learned their sounds. |
 
 Notes for captions:
