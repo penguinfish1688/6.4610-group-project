@@ -231,10 +231,16 @@ def fdb_results():
 def fdb_comparison():
     """Full-Duplex-Bench v1 against other full-duplex systems: how often each talks during the
     user's pause (synthetic pauses) against its delay in replying to an interruption. Other
-    systems are published numbers; ours are measured with the official scoring."""
-    published = json.loads((DATA / "fdb_published.json").read_text())["systems"]
+    systems are published numbers; D2 is our run with the official scoring. v2 uses the
+    report's Table 2 run when fdb_published.json has it, otherwise our run."""
+    data = json.loads((DATA / "fdb_published.json").read_text())
+    published = data["systems"]
     ours = {model: json.loads((DATA / f"fdb/{run}-scores.json").read_text())
             for model, run in FDB_RUNS.items() if model in ("v2", "D2")}
+    if "d2_omni_v2_report" in data:
+        row = data["d2_omni_v2_report"]
+        ours["v2"] = {"synthetic_user_interruption": {"latency_seconds": row["interruption_latency"]},
+                      "synthetic_pause_handling": {"turn_over_rate": row["synthetic_pause"]}}
     fig, ax = plt.subplots(figsize=(COLUMN, 2.25))
     nudge = {"Moshi": (6, -3), "Freeze-Omni": (-6, 5), "PersonaPlex": (6, 3),
              "GPT-Realtime": (-6, 5), "MiniCPM-o 4.5": (-6, 5), "AdaptDuplex": (6, 3)}
